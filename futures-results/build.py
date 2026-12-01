@@ -10,6 +10,8 @@
   month end/index.html             Treasury month-end long, day session only (../month-end-backtest/)
   last half hour/index.html        last-half-hour momentum into the close (../last-half-hour-backtest/)
   ny open sweep/index.html         ICT NY-open liquidity sweep, fade vs continuation (../ny-open-sweep-backtest/)
+  donchian breakout/index.html     intraday Donchian channel breakout on futures (../donchian-breakout-backtest/)
+  ma crossover/index.html          moving-average crossover on futures, flat-by-close vs overnight (../ma-crossover-futures-backtest/)
 
 Layout of this folder:
   data/<MARKET>/<strategy>.json   one finished run (written by each project's export script,
@@ -42,7 +44,8 @@ FAMILIES = [
     ("mean reversion", "Mean Reversion Funnels", "Mean-reversion strategy funnels",
      lambda run: not run["strategy_key"].startswith(("noise_band", "squeeze_breakout", "nr_breakout", "path_convexity",
                                                        "emrt_spread", "fx_fix", "drift_burst",
-                                                       "month_end", "last_half_hour", "open_sweep", "fvg"))),
+                                                       "month_end", "last_half_hour", "open_sweep", "fvg",
+                                                       "donchian_breakout", "ma_crossover"))),
     ("noise-band breakout", "Noise-Band Breakout Funnels", "Noise-band breakout strategy funnels",
      lambda run: run["strategy_key"].startswith("noise_band")),
     ("bb-kc squeeze", "BB-inside-KC Squeeze Funnels", "BB-inside-KC squeeze strategy funnels",
@@ -65,6 +68,10 @@ FAMILIES = [
      lambda run: run["strategy_key"].startswith("open_sweep")),
     ("fvg", "FVG Funnels", "ICT fair value gap funnels",
      lambda run: run["strategy_key"].startswith("fvg")),
+    ("donchian breakout", "Donchian Breakout Funnels", "Donchian channel breakout funnels (futures)",
+     lambda run: run["strategy_key"].startswith("donchian_breakout")),
+    ("ma crossover", "MA Crossover Funnels", "Moving-average crossover funnels (futures)",
+     lambda run: run["strategy_key"].startswith("ma_crossover")),
 ]
 
 

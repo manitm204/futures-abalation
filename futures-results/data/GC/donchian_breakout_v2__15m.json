@@ -1,0 +1,833 @@
+{
+ "market": "GC",
+ "market_name": "Gold",
+ "strategy_key": "donchian_breakout_v2",
+ "strategy_name": "Donchian \u00b7 v2",
+ "variant": "15m",
+ "variant_label": "15m",
+ "stability_mode": "local_perturbation",
+ "validation_rules": {
+  "min_net_return": 0.0,
+  "min_sharpe": 0.3,
+  "max_drawdown": -0.3,
+  "min_completed_trades": 40
+ },
+ "run_id": "dn_gc_v2_15m",
+ "generated_at": "2026-11-30T00:08:30+00:00",
+ "periods": {
+  "dev": [
+   "2018-01-01",
+   "2022-12-31"
+  ],
+  "val": [
+   "2023-01-01",
+   "2024-12-31"
+  ]
+ },
+ "strategy": {
+  "summary": "The classic Donchian channel breakout, moved from SPY/QQQ to CME futures and kept intraday. When a bar closes above the highest high of the previous N bars, go long; below the lowest low, go short. Only the first close beyond the channel counts. Exits are an ATR or channel-midpoint stop, an optional trailing exit channel, an optional 2R target, and everything is closed at the session's last close. New filters tested here: trade with the day's direction, skip the first 30 minutes, demand above-average volume on the breakout bar, and allow only one trade a day.",
+  "formula": "long when close > max(high, previous N bars) + buffer \u00d7 ATR(14); short when close < min(low, previous N bars) \u2212 buffer \u00d7 ATR(14)",
+  "rules": [
+   {
+    "label": "Enter",
+    "text": "The channel is the highest high and lowest low of the previous 10, 20, 40 or 80 bars, reaching back into earlier sessions when it is longer than a day. The close must clear it by the buffer (0 or 0.25 \u00d7 ATR(14)), and the bar before must not already have been beyond it. The trade fills at the next bar's open. Filters, each on or off: EMA(200) trend (longs above, shorts below); with the day (longs only above the session's open, shorts only below); no decisions before the 10:00 ET bar close; breakout-bar volume \u2265 1.5 \u00d7 the mean of the previous 20 bars; at most one trade a session. No new trade in the last 30 minutes."
+   },
+   {
+    "label": "Exit",
+    "text": "Stop at 1.5 or 3 \u00d7 ATR(14) from the entry, or at the channel midpoint. Optional trailing exit: the lowest low (long) / highest high (short) of the last 0.5 or 1 \u00d7 N bars, whichever is tighter than the stop. Optional target at 2 times the initial risk. All are live inside each bar; a bar touching both the protective level and the target counts as the protective exit. Anything still open is closed at the session's last close."
+   },
+   {
+    "label": "Size",
+    "text": "Long only or both ways; one position at a time, never held overnight. As many whole GC contracts as the account covers at full contract value (no leverage), starting from $1,000,000."
+   }
+  ],
+  "axes": [
+   {
+    "label": "Bar size",
+    "values": [
+     "15min"
+    ]
+   },
+   {
+    "label": "Channel length (bars)",
+    "values": [
+     "10",
+     "20",
+     "40",
+     "80"
+    ]
+   },
+   {
+    "label": "Trailing exit (\u00d7 channel)",
+    "values": [
+     "0.5\u00d7",
+     "1\u00d7",
+     "none"
+    ]
+   },
+   {
+    "label": "Breakout buffer (\u00d7 ATR)",
+    "values": [
+     "none",
+     "0.25 ATR"
+    ]
+   },
+   {
+    "label": "Stop",
+    "values": [
+     "1.5 ATR",
+     "3 ATR",
+     "channel mid"
+    ]
+   },
+   {
+    "label": "Target (\u00d7 risk)",
+    "values": [
+     "2R",
+     "none"
+    ]
+   },
+   {
+    "label": "Direction",
+    "values": [
+     "long",
+     "both"
+    ]
+   },
+   {
+    "label": "Trend filter",
+    "values": [
+     "none",
+     "EMA 200"
+    ]
+   },
+   {
+    "label": "Day bias",
+    "values": [
+     "none",
+     "with the day"
+    ]
+   },
+   {
+    "label": "Entry window",
+    "values": [
+     "all day",
+     "skip first 30 min"
+    ]
+   },
+   {
+    "label": "Volume filter",
+    "values": [
+     "off",
+     "\u22651.5\u00d7 avg"
+    ]
+   },
+   {
+    "label": "Trades per day",
+    "values": [
+     "no cap"
+    ]
+   }
+  ],
+  "grid_size": 4608,
+  "length_note": "All lengths are in bars of the chosen bar size; buffer and stops are in ATR(14)."
+ },
+ "funnel": [
+  {
+   "name": "Start",
+   "sub": "every combination",
+   "n": 4608,
+   "why": "All 4,608 versions backtested once on 2018\u20132022 data."
+  },
+  {
+   "name": "1 \u00b7 Integrity",
+   "sub": "no cheating",
+   "n": 4608,
+   "why": "Per-trade checks on every version: the channel came only from earlier bars, the breakout was the first close beyond it, every filter held, fills were never better than the market, nothing was held overnight. Plus 40 random versions re-run on cut-off data. 0 failed."
+  },
+  {
+   "name": "2 \u00b7 Enough trades",
+   "sub": "\u2265100 trades, spread out",
+   "n": 4608,
+   "why": "Needs \u2265100 completed trades and \u226510 a year in \u22654 of the 5 years. Removed 0 (none)."
+  },
+  {
+   "name": "3 \u00b7 Profit",
+   "sub": "net > 0, Sharpe \u2265 0.75",
+   "n": 0,
+   "why": "Needs a net profit, Sharpe \u2265 0.75 and drawdown no worse than 30%. Removed 4,608 (4,608 on 15min); 3,336 of them lost money."
+  },
+  {
+   "name": "4 \u00b7 Stable settings",
+   "sub": "nudged settings also work",
+   "n": 0,
+   "why": "Each setting is nudged one at a time, down and up: channel length and trailing-exit length by \u00b120% (rounded, at least one bar), the buffer by \u00b10.1 ATR, an ATR stop by \u00b10.5, the target by \u00b10.5R and the volume multiple by \u00b10.25 (the midpoint stop, \"no target\", \"no trailing exit\" and \"no volume filter\" have nothing to nudge). At least 70% of the nudged versions must be profitable, with median Sharpe \u2265 0.5. Removed 0."
+  },
+  {
+   "name": "5 \u00b7 Time stability",
+   "sub": "\u22653 profitable years",
+   "n": 0,
+   "why": "Removed 0."
+  },
+  {
+   "name": "6 \u00b7 Remove duplicates",
+   "sub": "best 2 per group",
+   "n": 0,
+   "why": "Versions whose monthly returns correlate \u2265 0.8 form a group; the best 2 of each go on (a group of one keeps its one). 0 versions formed 0 groups; 0 of the 0 picks are distinct backtests."
+  },
+  {
+   "name": "7 \u00b7 Cost stress",
+   "sub": "profitable at 1.5\u00d7 costs",
+   "n": 0,
+   "why": "Removed 0."
+  },
+  {
+   "name": "8 \u00b7 Validation",
+   "sub": "2023\u20132024, new data",
+   "n": 0,
+   "why": "Frozen finalists run once on unseen data: needs net > 0, Sharpe \u2265 0.3, drawdown no worse than 30% and \u226540 trades."
+  }
+ ],
+ "stable": {
+  "n": 0,
+  "axes": [
+   {
+    "axis": "channel_lookback",
+    "label": "Channel length (bars)",
+    "values": [
+     {
+      "v": "10",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "20",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "40",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "80",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "exit_ratio",
+    "label": "Trailing exit (\u00d7 channel)",
+    "values": [
+     {
+      "v": "0.5\u00d7",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "1\u00d7",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "buffer_atr",
+    "label": "Breakout buffer (\u00d7 ATR)",
+    "values": [
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "0.25 ATR",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "stop",
+    "label": "Stop",
+    "values": [
+     {
+      "v": "1.5 ATR",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "3 ATR",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "channel mid",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "target_r",
+    "label": "Target (\u00d7 risk)",
+    "values": [
+     {
+      "v": "2R",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "direction",
+    "label": "Direction",
+    "values": [
+     {
+      "v": "long",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "both",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "trend_filter",
+    "label": "Trend filter",
+    "values": [
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "EMA 200",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "day_bias",
+    "label": "Day bias",
+    "values": [
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "with the day",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "entry_window",
+    "label": "Entry window",
+    "values": [
+     {
+      "v": "all day",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "skip first 30 min",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "vol_filter",
+    "label": "Volume filter",
+    "values": [
+     {
+      "v": "off",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "\u22651.5\u00d7 avg",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   }
+  ],
+  "by_timeframe": []
+ },
+ "ablation": [
+  {
+   "axis": "channel_lookback",
+   "label": "Channel length (bars)",
+   "values": [
+    {
+     "v": "10",
+     "n": 1152,
+     "pct_profitable": 0.2769097222222222,
+     "median_sharpe": -0.20492551612950827,
+     "p90_sharpe": 0.25076145938645555,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "20",
+     "n": 1152,
+     "pct_profitable": 0.2282986111111111,
+     "median_sharpe": -0.1858349355540957,
+     "p90_sharpe": 0.18749509335454934,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "40",
+     "n": 1152,
+     "pct_profitable": 0.3185763888888889,
+     "median_sharpe": -0.07539516749591284,
+     "p90_sharpe": 0.16888060714702732,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "80",
+     "n": 1152,
+     "pct_profitable": 0.2803819444444444,
+     "median_sharpe": -0.15256570455868312,
+     "p90_sharpe": 0.15686229379483033,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "exit_ratio",
+   "label": "Trailing exit (\u00d7 channel)",
+   "values": [
+    {
+     "v": "0.5\u00d7",
+     "n": 1536,
+     "pct_profitable": 0.275390625,
+     "median_sharpe": -0.1460478022396315,
+     "p90_sharpe": 0.1948044330712206,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "1\u00d7",
+     "n": 1536,
+     "pct_profitable": 0.2766927083333333,
+     "median_sharpe": -0.13843263068469844,
+     "p90_sharpe": 0.19003673510818642,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "none",
+     "n": 1536,
+     "pct_profitable": 0.2760416666666667,
+     "median_sharpe": -0.13828320825407242,
+     "p90_sharpe": 0.1940996713517666,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "buffer_atr",
+   "label": "Breakout buffer (\u00d7 ATR)",
+   "values": [
+    {
+     "v": "none",
+     "n": 2304,
+     "pct_profitable": 0.2643229166666667,
+     "median_sharpe": -0.1352965789238009,
+     "p90_sharpe": 0.1983723683202272,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "0.25 ATR",
+     "n": 2304,
+     "pct_profitable": 0.2877604166666667,
+     "median_sharpe": -0.15180417260048962,
+     "p90_sharpe": 0.18491024912513085,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "stop",
+   "label": "Stop",
+   "values": [
+    {
+     "v": "1.5 ATR",
+     "n": 1536,
+     "pct_profitable": 0.3450520833333333,
+     "median_sharpe": -0.07907721971370932,
+     "p90_sharpe": 0.26028277793516086,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "3 ATR",
+     "n": 1536,
+     "pct_profitable": 0.326171875,
+     "median_sharpe": -0.12919606889731713,
+     "p90_sharpe": 0.20023557014896814,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "channel mid",
+     "n": 1536,
+     "pct_profitable": 0.15690104166666666,
+     "median_sharpe": -0.19736714221595597,
+     "p90_sharpe": 0.06845088168711155,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "target_r",
+   "label": "Target (\u00d7 risk)",
+   "values": [
+    {
+     "v": "2R",
+     "n": 2304,
+     "pct_profitable": 0.3103298611111111,
+     "median_sharpe": -0.12752937132880315,
+     "p90_sharpe": 0.2186668049149929,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "none",
+     "n": 2304,
+     "pct_profitable": 0.2417534722222222,
+     "median_sharpe": -0.1519853817689311,
+     "p90_sharpe": 0.14740913880118878,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "direction",
+   "label": "Direction",
+   "values": [
+    {
+     "v": "long",
+     "n": 2304,
+     "pct_profitable": 0.41796875,
+     "median_sharpe": -0.026247113949121666,
+     "p90_sharpe": 0.23825512854697156,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "both",
+     "n": 2304,
+     "pct_profitable": 0.13411458333333334,
+     "median_sharpe": -0.22246624171727108,
+     "p90_sharpe": 0.07753712237116328,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "trend_filter",
+   "label": "Trend filter",
+   "values": [
+    {
+     "v": "none",
+     "n": 2304,
+     "pct_profitable": 0.3376736111111111,
+     "median_sharpe": -0.08910108832101568,
+     "p90_sharpe": 0.24768206599226697,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "EMA 200",
+     "n": 2304,
+     "pct_profitable": 0.2144097222222222,
+     "median_sharpe": -0.1779463236058337,
+     "p90_sharpe": 0.12757190669298143,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "day_bias",
+   "label": "Day bias",
+   "values": [
+    {
+     "v": "none",
+     "n": 2304,
+     "pct_profitable": 0.2751736111111111,
+     "median_sharpe": -0.1571990519443118,
+     "p90_sharpe": 0.2035957619872446,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "with the day",
+     "n": 2304,
+     "pct_profitable": 0.2769097222222222,
+     "median_sharpe": -0.12728033026725016,
+     "p90_sharpe": 0.17712740542975824,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "entry_window",
+   "label": "Entry window",
+   "values": [
+    {
+     "v": "all day",
+     "n": 2304,
+     "pct_profitable": 0.3415798611111111,
+     "median_sharpe": -0.11131429184078885,
+     "p90_sharpe": 0.26028277793516086,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "skip first 30 min",
+     "n": 2304,
+     "pct_profitable": 0.2105034722222222,
+     "median_sharpe": -0.15886282769469645,
+     "p90_sharpe": 0.10944444121391946,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "vol_filter",
+   "label": "Volume filter",
+   "values": [
+    {
+     "v": "off",
+     "n": 2304,
+     "pct_profitable": 0.1076388888888889,
+     "median_sharpe": -0.22539646148279255,
+     "p90_sharpe": 0.026472732744481274,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "\u22651.5\u00d7 avg",
+     "n": 2304,
+     "pct_profitable": 0.4444444444444444,
+     "median_sharpe": -0.015221454893501225,
+     "p90_sharpe": 0.2822807929928986,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  }
+ ],
+ "length_map": {
+  "title": "Channel length (bars) \u00d7 Trailing exit (\u00d7 channel)",
+  "pair_text": "channel length and trailing exit",
+  "corner": "N \u2193 \u00b7 Exit \u2192",
+  "row_short": "n",
+  "col_short": "exit",
+  "order": null,
+  "fixed": {
+   "Breakout buffer (\u00d7 ATR)": "0.25 ATR",
+   "Stop": "1.5 ATR",
+   "Target (\u00d7 risk)": "2R",
+   "Direction": "long",
+   "Trend filter": "none",
+   "Day bias": "none",
+   "Entry window": "all day",
+   "Volume filter": "\u22651.5\u00d7 avg"
+  },
+  "center": [
+   "20",
+   "1\u00d7"
+  ],
+  "rows": [
+   "10",
+   "20",
+   "40",
+   "80"
+  ],
+  "cols": [
+   "0.5\u00d7",
+   "1\u00d7",
+   "none"
+  ],
+  "sharpe": [
+   [
+    0.43012705612902996,
+    0.493722063683043,
+    0.5353038127838498
+   ],
+   [
+    0.6356914100089158,
+    0.638684506996336,
+    0.638684506996336
+   ],
+   [
+    0.6065973868434652,
+    0.6065973868434652,
+    0.6065973868434652
+   ],
+   [
+    0.527860877032581,
+    0.527860877032581,
+    0.527860877032581
+   ]
+  ],
+  "trades": [
+   [
+    474,
+    472,
+    472
+   ],
+   [
+    391,
+    391,
+    391
+   ],
+   [
+    289,
+    289,
+    289
+   ],
+   [
+    210,
+    210,
+    210
+   ]
+  ]
+ },
+ "luck": {
+  "n_sims": 100,
+  "levels": [],
+  "method": "Per bar size and direction setting: random intraday trades on random sessions at random times, never overlapping and always closed by the session's last bar, covering the target share of the validation window's bars. Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "curves": [],
+  "text": "For every whole-percent time in market in each group's 2023\u20132024 range, 100 random runs trade GC at random times on random days. Each group is one bar size and direction setting. Like the strategy, the random trades are intraday only, never overlap, and are always closed by the session's last bar. Their lengths are drawn from that group's own finalist trades, so trade counts and costs match. Long-only groups trade long and short-only groups short; long-and-short groups go long with the same share of trades their finalists did. They pay the same costs and use the same sizing and Sharpe math as the strategy."
+ },
+ "finalists": [],
+ "short_labels": {
+  "timeframe": "Bar",
+  "channel_lookback": "N",
+  "exit_ratio": "Exit",
+  "buffer_atr": "Buf",
+  "stop": "Stop",
+  "target_r": "Target",
+  "direction": "Side",
+  "trend_filter": "Trend",
+  "day_bias": "Day",
+  "entry_window": "Window",
+  "vol_filter": "Vol",
+  "max_trades_day": "Max/day"
+ },
+ "exit_labels": [
+  [
+   "target",
+   "target",
+   "profit target"
+  ],
+  [
+   "eod",
+   "close",
+   "session close"
+  ],
+  [
+   "stop",
+   "stop",
+   "stop"
+  ],
+  [
+   "trail",
+   "trail",
+   "trailing exit channel"
+  ]
+ ],
+ "local_moves": [
+  [
+   "channel_lookback",
+   "N"
+  ],
+  [
+   "exit_lookback",
+   "Exit"
+  ],
+  [
+   "buffer_atr",
+   "Buffer"
+  ],
+  [
+   "stop_atr",
+   "Stop"
+  ],
+  [
+   "target_r",
+   "Target"
+  ],
+  [
+   "vol_mult",
+   "Vol"
+  ]
+ ],
+ "benchmark": {
+  "label": "Holding GC (rolled, unlevered)",
+  "dev": {
+   "net_return": 0.20927013541902206,
+   "sharpe": 0.3310884716031788,
+   "max_drawdown": -0.2415554274550349
+  },
+  "val": {
+   "net_return": 0.2965054459911505,
+   "sharpe": 1.0009195887796203,
+   "max_drawdown": -0.13286061106438107
+  }
+ },
+ "transfer_symbol": "CL",
+ "dsr": {
+  "effective_trials": 220.00000000000014,
+  "raw_trials": 4608.0
+ },
+ "assumptions": [
+  "Data: Databento CME continuous front month (GC.v.0), 1-minute bars aggregated to 15 minutes. Rolls are back-adjusted so the roll gap is not treated as a price move.",
+  "Day session only: COMEX gold day session 08:20-13:30 NY (open outcry hours, settlement 13:30) on NYSE trading days. Overnight Globex trading is not used and nothing is held overnight.",
+  "Costs: 1 tick slippage per side (stops too) and $2.50 commission per contract per side, including the session-close exit.",
+  "Close entries only: the breakout is decided on a bar's close and filled at the next bar's open, so there is no intrabar ordering problem at entry (the wick-entry bias found in the squeeze studies does not apply).",
+  "Indicators (channel, ATR, EMA, volume mean) run over the day-session bars across days, so the overnight gap sits inside long channels and enters the first bars of each session.",
+  "Bar data can't order events inside a bar: a bar that touches both the protective level and the target counts as the protective exit. Targets fill at the target price with slippage.",
+  "Each trade uses the whole account in whole contracts with no leverage, the same as the other futures runs; the stop changes where the trade exits, not how big it is.",
+  "Sharpe uses daily mark-to-market returns (\u221a252), with idle cash earning 0%. Time in market is the share of bars with an open position.",
+  "The grid was designed from the SPY/QQQ Donchian and channel-breakout results (2018\u20132026 ETF data, including their 2023\u20132024 and 2025+ periods), not from any futures Donchian result.",
+  "Holdout (2025 onward) has not been run. It is a one-time final test and needs an explicit go-ahead."
+ ],
+ "source": "donchian-breakout-backtest/runs/funnel/dn_gc_v2_15m/ \u00b7 configs/funnel/dn_funnel_gc_v2_15m.yaml"
+}
