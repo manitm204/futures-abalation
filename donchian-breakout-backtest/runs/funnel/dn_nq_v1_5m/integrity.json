@@ -1,0 +1,49 @@
+{
+  "audit_notes": [
+    "Channel at bar k uses bars k-N .. k-1 only: upper = max high, lower = min low over the previous N bars of the config's timeframe. Indicators (channel, ATR(14), EMA(200), the 20-bar volume mean) run over the RTH bar series across sessions, so long channels reach back into earlier sessions.",
+    "Breakout: close_k > upper + buffer_atr x ATR(14)[k] (long) / close_k < lower - buffer_atr x ATR(14)[k] (short), and the bar before was not already beyond its own threshold (first close beyond the channel). It fills at the NEXT bar's open with market slippage, in the same session.",
+    "Filters known at bar k's close: direction; ema200 (close above for a long / below for a short); with_day (close above / below the session's first open); after_1000 (bar k closes at or after 10:00 ET); vol 1.5 (volume_k >= 1.5 x the mean of the previous 20 bars); max_trades_day 1 (one entry per session); no decision on the session's last bar or under 30 minutes before its last close; no decision while a position is open.",
+    "Stop = entry open -/+ k x ATR(14)[e-1] (the ATR known before the fill) or the channel midpoint at bar k; R = entry open (before slippage) to stop; target = entry +/- target_r x R. Trailing exit (exit_ratio): the protective level at bar j is the tighter of the stop and the M-bar lowest low (long) / highest high (short) of bars j-M .. j-1, M = floor(N x ratio).",
+    "Protective level and target are live intrabar from the entry bar (filled at its open); a bar touching both counts as the protective exit (conservative). Protective exits fill at the worse of open and level, targets at the better of open and target, each with slippage.",
+    "Every position still open on the session's last bar is closed at that bar's CLOSE (market-on-close with the same slippage); nothing is held overnight.",
+    "Long and short: P&L = side x (exit fill - entry fill) x quantity - commissions; sizing is the mean-reversion funnel's (as many whole contracts as equity covers at full contract value, unlevered, compounding).",
+    "Development backtests run on data physically truncated at the development end; the final session's trade is closed at the last development bar and flagged forced (not counted as completed).",
+    "Sharpe: daily session-close mark-to-market returns over every trading day (flat days = 0), sqrt(252) annualization, rf = 0, idle cash earns 0."
+  ],
+  "checks_per_config": [
+    "channel_not_from_prior_bars",
+    "not_first_close_beyond_channel",
+    "direction_not_allowed",
+    "entry_against_trend",
+    "entry_against_day_bias",
+    "volume_filter_not_met",
+    "entry_outside_window",
+    "entry_inside_last_entry_cutoff",
+    "daily_trade_cap_exceeded",
+    "entry_not_next_bar_same_session",
+    "exit_before_entry",
+    "position_held_overnight",
+    "entry_fill_better_than_market",
+    "stop_not_per_rule",
+    "target_not_per_rule",
+    "protective_exit_without_touch",
+    "protective_fill_better_than_rule",
+    "target_exit_without_touch",
+    "target_fill_better_than_rule",
+    "target_taken_when_stop_touched",
+    "exit_not_at_first_touch",
+    "eod_exit_not_at_session_close",
+    "exit_fill_better_than_market",
+    "overlapping_positions",
+    "position_exceeds_equity",
+    "forced_close_not_final_trade",
+    "commission_below_minimum"
+  ],
+  "cut_fractions": [
+    0.3,
+    0.6000000000000001,
+    0.9
+  ],
+  "failures": {},
+  "truncation_sample": 40
+}

@@ -1,0 +1,136 @@
+# ES futures (E-mini S&P 500) intraday Donchian channel breakout, v1, 15m bars: run dn_es_v1_15m
+# (donchian_futures_v1_15m, 9,216 configs; the 5m grid is the twin run, 18,432 per market).
+#
+# Specified 2026-11-28 by the user: "make based on the past results, a new grid of about 20k configs on the 5m
+# and 15m candles ... have fun experimenting, testing new values, or new features, and test this on es and nq."
+# The grid comes from the SPY/QQQ Donchian ablation and channel-breakout funnels (see
+# src/strategies/donchian_futures/config.py): channel 10/20/40/80 bars, trailing exit 0.5/1.0/none, buffer 0/0.25 ATR,
+# stop 1.5/3 ATR or channel mid, target 2R/none, long/both, EMA(200) on/off, plus four new filters
+# (with-the-day bias, skip the first 30 minutes, 1.5x volume, one trade a day). Close entries only.
+# Gates, data splits and costs are identical to the NR v5 / noise-band futures funnels. No holdout reads.
+#
+# Thresholds are fixed for the duration of a run and are hashed into every run's outputs. They are NEVER
+# adjusted to hit a survivor count; zero survivors is a valid outcome.
+
+version: 1
+strategy: donchian_futures_v1_15m
+symbol: ES
+seed: 2026112801
+
+data:
+  clean_root: data/clean
+  development: {start: 2018-01-01, end: 2022-12-31}
+  validation:  {start: 2023-01-01, end: 2024-12-31}
+  # end: null -> the actual available endpoint, recorded at access time.
+  holdout:     {start: 2025-01-01, end: null}
+  timeframes: ["15min"]
+
+data_history:
+  validation_previously_used_for_selection: true
+  validation_note: >-
+    No Donchian strategy has been scored on ES futures. ES 2023-2024 gated the mean-reversion, noise-band, squeeze, NR-N, convexity and other families, and the researcher has read those results; the grid itself comes from SPY/QQQ results that covered 2023-2024 too. Treated as used for selection.
+  holdout_previously_inspected: false   # not for this line; see the note
+  holdout_note: >-
+    No Donchian metrics have been computed on ES futures 2025+. Other families were scored there, and the SPY/QQQ Donchian ablation read the ETF 2025-2026 holdout, so the researcher has seen how that period treated intraday breakouts.
+metrics:
+  return_frequency: daily          # mark-to-market equity at each session close
+  periods_per_year: 252            # Sharpe = mean/std(daily) * sqrt(252)
+  risk_free_rate_annual: 0.0
+  cash_treatment: >-
+    Idle cash earns 0% and the Sharpe excess return is measured against a 0%
+    risk-free rate, so the two assumptions are consistent.
+  drawdown_basis: daily session-close mark-to-market (understates intraday DD)
+
+execution:
+  baseline: configs/execution/futures.yaml   # $2.50/contract/side + 1 tick/side slippage, unlevered whole contracts
+
+integrity:            # stage 1
+  truncation_check_sample: 40
+  truncation_points: 3
+
+trade_count:          # stage 2 -- hard gate
+  min_completed_trades: 100
+  min_trades_per_year: 10
+  min_years_meeting_floor: 4
+
+performance:          # stage 3 -- hard gate
+  min_net_return: 0.0               # strictly greater than
+  min_sharpe: 0.75                  # annualized, daily MTM returns incl. flat days
+  max_drawdown: -0.30
+  max_drawdown_source: src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct
+
+parameter_stability:  # stage 4 -- hard gate
+  mode: local_perturbation          # gate on `local` moves below; grid neighbors are diagnostic only
+  local:
+    int_rel: 0.20                   # channel length, trailing exit length: x0.8 / x1.2, rounded, >= 1 bar away
+    buffer_atr_abs: 0.1             # breakout buffer -/+ 0.1 ATR (never below 0)
+    stop_atr_abs: 0.5               # numeric ATR stop -/+ 0.5 (the midpoint stop has no numeric move)
+    target_r_abs: 0.5               # profit target -/+ 0.5R ("none" has no numeric move)
+    vol_mult_abs: 0.25              # volume multiple -/+ 0.25 (never below 1.0; "off" has no move)
+  neighbor_mode: single_axis        # grid-neighbor diagnostic
+  min_frac_profitable: 0.70         # of the local moves, share with dev net return > 0
+  min_median_sharpe: 0.50           # median dev Sharpe of the local moves
+  prescreen:                        # big grids: fixed before the run, like every gate
+    max_configs: 3000               # if more than this many pass stage 3, cluster them first (stage-6 rules)
+    per_cluster: 3                  # and send only the best 3 per cluster by dev Sharpe into stage 4
+  perturbation:                     # diagnostic only, never a gate
+    n_per_config: 20
+    integer_rel_step: 0.15          # channel length, trailing exit length
+    float_rel_step: 0.10            # buffer, ATR stop, target, volume multiple (relative)
+
+time_stability:       # stage 5 -- light hard gate + diagnostics
+  min_profitable_years: 3
+  top_trades_k: 5
+  top_trades_frac: 0.05
+
+dedup:                # stage 6
+  corr_threshold: 0.80
+  return_basis: monthly
+  linkage: complete
+  reps_per_cluster: 2               # best 2 per cluster; a single-member cluster keeps its 1
+
+execution_stress:     # stage 7
+  gate_cost_multiplier: 1.5         # hard gate: positive dev net return
+  diagnostic_cost_multipliers: [2.0]
+  entry_delay_bars: 1
+  missed_entry_frac: 0.10
+  missed_entry_sims: 100
+  breakeven_max_multiplier: 25.0
+
+validation:           # stage 8 -- hard gate (frozen representatives only)
+  min_net_return: 0.0
+  min_sharpe: 0.30
+  max_drawdown: -0.30
+  min_completed_trades: 40          # project default from 2026-10-22
+
+confidence:           # stage 9 -- diagnostics only
+  dsr_threshold: 0.95
+  dsr_calibration_verified: false
+  effective_trials_method: li_ji
+  serial_dependence: lag1_effective_n
+  transfer_symbol: NQ                # unchanged rules, development period only
+
+holdout:              # stage 10 -- explicit `final-test` command only
+  acceptance:
+    min_net_return: 0.0
+    min_sharpe: 0.0
+    max_drawdown: -0.30
+    min_completed_trades: null
+
+# The sibling compression line, earlier trials on this market (other families) and the SPY
+# breakout / trend studies (the closest prior searches to this family). These count toward the DSR "known prior"
+# sensitivity only.
+# Earlier, related searches. These count toward the DSR "known prior" sensitivity only.
+research_history:
+  - name: "channel_breakout grid (funnel_v1..v4, SPY)"
+    n_configs: 24576
+    note: "Closest prior search: long-only multi-day channel breakout on SPY 5m/15m/1h; this grid was designed from its results."
+  - name: "donchian_ablation (donchian_v1, SPY/QQQ)"
+    n_configs: 3888
+    note: "Closest prior search: intraday Donchian breakout ablation on SPY/QQQ 15m/1h, 2018-2026 incl. holdout; this grid was designed from its results."
+  - name: "noise_band (ES/NQ, v1-v4)"
+    n_configs: 46224
+    note: "Different (noise-band intraday momentum) family, a breakout cousin; results seen."
+  - name: "compression_breakout_nr / bbkc (ES/NQ, all rounds)"
+    n_configs: 900000
+    note: "Box-breakout cousins out of volatility compression on ES/NQ (approximate total); results seen."

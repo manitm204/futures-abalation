@@ -1,0 +1,1278 @@
+{
+  "acceptance_holdout": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": null,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.0
+  },
+  "acceptance_validation": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": 40,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.3
+  },
+  "candidates": [
+    {
+      "cluster": 0,
+      "config_id": "cfg_b1adab4d2429ed92a3bb",
+      "dev_net_return": 0.21591813781577485,
+      "dev_order": 31,
+      "dev_sharpe": 1.0194818319567789,
+      "n_profitable_years": 4,
+      "neighbor_median_sharpe": 0.9226574099435689,
+      "params": {
+        "buffer_atr": 0.25,
+        "channel_lookback": 40,
+        "day_bias": "with_day",
+        "direction": "long",
+        "entry_window": "all",
+        "exit_ratio": "none",
+        "max_trades_day": 0,
+        "stop": "1.5",
+        "symbol": "ES",
+        "target_r": "none",
+        "timeframe": "5min",
+        "trend_filter": "ema200",
+        "vol_filter": "1.5"
+      },
+      "stability_median_sharpe": 0.9522966281935347
+    }
+  ],
+  "code_version": "71f067eb704f5e181b98c364463ce1a11027285a",
+  "config_sha256": "fc7ec3589aed3bae7ff7d19d6ff4b5dd4a60443ce5cc709d10cf82b26f9c12cc",
+  "data_windows": {
+    "clean_root": "data/clean",
+    "development": {
+      "end": "2022-12-31",
+      "start": "2018-01-01"
+    },
+    "holdout": {
+      "end": null,
+      "start": "2025-01-01"
+    },
+    "timeframes": [
+      "5min"
+    ],
+    "validation": {
+      "end": "2024-12-31",
+      "start": "2023-01-01"
+    }
+  },
+  "experiment_id": "dn_es_v1_5m",
+  "frozen_at": "2026-11-29T03:23:45.552631+00:00",
+  "frozen_manifest_sha256": "58e0e5dacb818f6cdcfea01595fd22c50d4fc030e1899e6c948dfc577b465600",
+  "git_diff_sha256": "ce278d4e8561b016eeccb7e619fb8c69857b989c5b3fe4cc44e9ac338805f427",
+  "git_dirty": true,
+  "seed": 2026112802,
+  "selection_rules": {
+    "gates": [
+      "1 integrity",
+      "2 trade count",
+      "3 performance & risk",
+      "4 parameter stability",
+      "5 time stability",
+      "6 dedup (complete linkage, best 2 per cluster)",
+      "7 execution stress"
+    ],
+    "ordering": "median stage-4 Sharpe (local_perturbation) desc, profitable dev years desc, dev Sharpe desc, config_id asc",
+    "validation_is_not_used_for_ranking": true
+  },
+  "sizing_and_costs": {
+    "allow_overlapping_trades": false,
+    "allow_pyramiding": false,
+    "allow_short": false,
+    "commission_minimum": 0.0,
+    "commission_per_contract": 2.5,
+    "commission_per_share": 0.0,
+    "extended_hours_slippage_multiplier": 1.0,
+    "fractional_shares": false,
+    "include_sec_finra_fees": false,
+    "instrument_type": "futures",
+    "intrabar_collision_mode": "stop_first",
+    "leverage": 1.0,
+    "max_open_positions_per_symbol": 1,
+    "risk_per_trade_pct": 0.0025,
+    "slippage_bps_limit_adverse": 0.0,
+    "slippage_bps_market": 0.0,
+    "slippage_bps_stop": 0.0,
+    "slippage_ticks_market": 1.0,
+    "slippage_ticks_stop": 1.0,
+    "starting_equity": 1000000.0
+  },
+  "subset_note": "7 hand-picked from validation (luck>=95%%, transfer>=0.8, all local moves profitable); picked 2026-11-29 before any holdout access",
+  "symbol": "ES",
+  "validated_at": "2026-11-29T03:24:06.087033+00:00",
+  "validation_summary": [
+    {
+      "config_id": "cfg_6aa4bf99897837b85896",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_5f4ffaf6930104a141e3",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_953b3ec7a66d195f7fea",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_e37ee582f2af304f3eb0",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_6f5c2a0d13da9b68a4e6",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_2269e8de683af80c2b00",
+      "reasons": [
+        "sharpe 0.221 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2f5b7ac10b7de2523c1f",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_ca20adce6bb579fcee11",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_1a0de53465444f368393",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_c2d0625aa5e259ef6011",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_ccb1cbb997a3d7415c3c",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_b10fedf91f57e9822330",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_65628bce5ef8bc394381",
+      "reasons": [
+        "sharpe 0.169 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_426778b01891a217b785",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_7a9e0c920bae4feaea2e",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_55370d7821a31697060c",
+      "reasons": [
+        "sharpe 0.233 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7ece00a60b9c172552a7",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_a44ac2c5cb07ca48edad",
+      "reasons": [
+        "net_return -0.0091 <= 0.0",
+        "sharpe -0.028 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_42b7314409180aa23b49",
+      "reasons": [
+        "sharpe 0.125 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_42a80a530d819e626881",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_f504c5dbd04ef4da006c",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_0ee2b78e761706421ce8",
+      "reasons": [
+        "sharpe 0.212 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_dcb33a47a6446ed219f5",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_90532671852184bb1429",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_31df7d1bbe14c911c38b",
+      "reasons": [
+        "sharpe 0.283 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_5bf41572693b62335919",
+      "reasons": [
+        "net_return -0.0060 <= 0.0",
+        "sharpe -0.058 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f3dc22c88973f4c7ba4d",
+      "reasons": [
+        "sharpe 0.120 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1a493f566e0d1ff1bbc3",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_ae81d18516a149334d2d",
+      "reasons": [
+        "net_return -0.0223 <= 0.0",
+        "sharpe -0.284 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_de0f21a08d71d1765570",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_b1adab4d2429ed92a3bb",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_bffe9ef993d6715d5491",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_604cc3dc622a1a9760f4",
+      "reasons": [
+        "sharpe 0.049 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_931e923eb5d6709836fe",
+      "reasons": [
+        "sharpe 0.104 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d194d5cae4a710f0e700",
+      "reasons": [
+        "net_return -0.0227 <= 0.0",
+        "sharpe -0.125 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_b27fb1d02dd337c2514a",
+      "reasons": [
+        "net_return -0.0165 <= 0.0",
+        "sharpe -0.332 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f2010a3c77f6e071ce6f",
+      "reasons": [
+        "sharpe 0.062 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_51773e60e5cb14ce486f",
+      "reasons": [
+        "sharpe 0.022 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_56560dd37615f41b5e84",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_660f232a01bd79e2d454",
+      "reasons": [
+        "sharpe 0.272 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_3bc8e5916c23751bd9d6",
+      "reasons": [
+        "net_return -0.0008 <= 0.0",
+        "sharpe 0.017 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_0cd051f87b00eb0fe8f2",
+      "reasons": [
+        "sharpe 0.173 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_e0fca342f3c19beb5326",
+      "reasons": [
+        "sharpe 0.044 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_b653cc5809e5ef336a1a",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_58e202c5e96840d24c6e",
+      "reasons": [
+        "net_return -0.0103 <= 0.0",
+        "sharpe -0.042 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_140bfbbecf43408c7356",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_b9d4cb05d366d1e9abf8",
+      "reasons": [
+        "net_return -0.0353 <= 0.0",
+        "sharpe -0.226 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_28126bc690074b624406",
+      "reasons": [
+        "sharpe 0.095 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f28701c14a073242d081",
+      "reasons": [
+        "sharpe 0.272 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_468daaff5d821004281d",
+      "reasons": [
+        "sharpe 0.250 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_52f32899680493beca43",
+      "reasons": [
+        "sharpe 0.020 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1fb559dd3d72b6d7682d",
+      "reasons": [
+        "net_return -0.0137 <= 0.0",
+        "sharpe -0.239 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_97f3d3fcdfa77af739e1",
+      "reasons": [
+        "net_return -0.0185 <= 0.0",
+        "sharpe -0.253 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_6ffe9ed75d1c3ada8c8c",
+      "reasons": [
+        "net_return -0.0147 <= 0.0",
+        "sharpe -0.181 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_462f63ce123567f2f540",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_6dda16aa10f6e761efe6",
+      "reasons": [
+        "net_return -0.0246 <= 0.0",
+        "sharpe -0.372 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_3f727a221bf4676cd191",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_08070e89da696d83af9f",
+      "reasons": [
+        "net_return -0.0200 <= 0.0",
+        "sharpe -0.299 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_eae9242ebbcc52c0c8d9",
+      "reasons": [
+        "net_return -0.0050 <= 0.0",
+        "sharpe -0.050 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_cc7630fd4bdc2dbf462c",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_1200d6f2dfa8be2a2c32",
+      "reasons": [
+        "net_return -0.0116 <= 0.0",
+        "sharpe -0.129 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_929d640896c05bda2d94",
+      "reasons": [
+        "net_return -0.0007 <= 0.0",
+        "sharpe -0.002 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1f1380290695d7ae0a8e",
+      "reasons": [
+        "sharpe 0.137 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f8d57347c20065741bcd",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_a1f6398376bf33fbb946",
+      "reasons": [
+        "sharpe 0.118 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_36d3d698c7b25cb78b88",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_d3d8df50e6a929dc23e6",
+      "reasons": [
+        "sharpe 0.105 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1354645c5ca07ff7d339",
+      "reasons": [
+        "net_return -0.0137 <= 0.0",
+        "sharpe -0.239 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_613a82d4a3d499123c48",
+      "reasons": [
+        "net_return -0.0067 <= 0.0",
+        "sharpe -0.078 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1133e9956aea060fffb6",
+      "reasons": [
+        "sharpe 0.049 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_aa9f50adab0490c93243",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_e5f70b78422e0b9a07ea",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_97e825e7fc76867ba9e4",
+      "reasons": [
+        "sharpe 0.017 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_b3cb5d3976e51468da50",
+      "reasons": [
+        "net_return -0.0082 <= 0.0",
+        "sharpe -0.182 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_669faf2eec24a34fea02",
+      "reasons": [
+        "sharpe 0.222 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a92cf5cba5c209b9d5ff",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_2f3b54c10e9e1f04f337",
+      "reasons": [
+        "net_return -0.0265 <= 0.0",
+        "sharpe -0.370 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_4ef16c4a333faf8afa81",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_62eb0330276695e23aef",
+      "reasons": [
+        "net_return -0.0027 <= 0.0",
+        "sharpe -0.038 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_433066245c4cb5d11f60",
+      "reasons": [
+        "net_return -0.0409 <= 0.0",
+        "sharpe -0.274 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7c05cd64e5bca29ee936",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_2b12bd8558d2f64d4d10",
+      "reasons": [
+        "net_return -0.0072 <= 0.0",
+        "sharpe -0.144 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_61ea00b90e900c50198c",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_433a9f0ff43269e58dc6",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_4042aa1c26f602eacc6c",
+      "reasons": [
+        "net_return -0.0481 <= 0.0",
+        "sharpe -0.418 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_111282ed3d90d04d7995",
+      "reasons": [
+        "net_return -0.0634 <= 0.0",
+        "sharpe -0.409 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_5f6e8feffa7a0ec92300",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_ba63e62f5ccfb3d1a955",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_22b6c8435ef825018884",
+      "reasons": [
+        "net_return -0.0299 <= 0.0",
+        "sharpe -0.484 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_dd079271ebc224b082bf",
+      "reasons": [
+        "net_return -0.0226 <= 0.0",
+        "sharpe -0.281 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d9aa998ad262ed2c592d",
+      "reasons": [
+        "sharpe 0.071 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_58ce4da8406d91cbaabb",
+      "reasons": [
+        "net_return -0.0040 <= 0.0",
+        "sharpe -0.080 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_e8af03e6bc8225f8fbf4",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_49f3e0614afc66e0490d",
+      "reasons": [
+        "net_return -0.0198 <= 0.0",
+        "sharpe -0.238 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ef6520c76e765d61944f",
+      "reasons": [
+        "net_return -0.0119 <= 0.0",
+        "sharpe -0.217 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c006dcedf83376014448",
+      "reasons": [
+        "sharpe 0.100 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_4375dd97f27db4d6a356",
+      "reasons": [
+        "net_return -0.0749 <= 0.0",
+        "sharpe -0.518 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_133ec577487838907870",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_171bfca38357acdfcad4",
+      "reasons": [
+        "net_return -0.0589 <= 0.0",
+        "sharpe -0.550 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c6b1d16e5e39322911f8",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_51d3c05739d9a20b6bac",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_a0b40b09cfc5abe2bd89",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_79ac6bd6abdc160f08c0",
+      "reasons": [
+        "sharpe 0.235 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_954df719270f47919e9d",
+      "reasons": [
+        "net_return -0.0021 <= 0.0",
+        "sharpe -0.021 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c7e67a2784eafc40b75c",
+      "reasons": [
+        "net_return -0.0377 <= 0.0",
+        "sharpe -0.593 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a6d1bae22a5b19209de8",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_f6713e565e7d9d42d55b",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_2d36793c6e4ad501f583",
+      "reasons": [
+        "net_return -0.0505 <= 0.0",
+        "sharpe -0.375 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_4ad0dee20bb4acea9481",
+      "reasons": [
+        "sharpe 0.229 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ad4a13ecd7814d1d5385",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_fb1eee1c9271f395205c",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_f320ba38ba75321b1afd",
+      "reasons": [
+        "sharpe 0.137 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ac820e77f23a4893b82e",
+      "reasons": [
+        "net_return -0.0382 <= 0.0",
+        "sharpe -0.449 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7af8cbe65edc2013d9ca",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_5b00a1ca50f055e93498",
+      "reasons": [
+        "net_return -0.0281 <= 0.0",
+        "sharpe -0.592 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_6f673aeb39a9f98bb46e",
+      "reasons": [
+        "net_return -0.0178 <= 0.0",
+        "sharpe -0.295 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1d14e92be6e890f67813",
+      "reasons": [
+        "net_return -0.0127 <= 0.0",
+        "sharpe -0.160 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_223b58a1aef07749f4a9",
+      "reasons": [
+        "net_return -0.0019 <= 0.0",
+        "sharpe -0.015 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_6361270f2c2c2463c821",
+      "reasons": [
+        "sharpe 0.068 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_0a05baf36caf7cec3ab2",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_8b86eb920fc0cb405a04",
+      "reasons": [
+        "net_return -0.0240 <= 0.0",
+        "sharpe -0.508 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2d733fb7a65d2be594d4",
+      "reasons": [
+        "net_return -0.0226 <= 0.0",
+        "sharpe -0.386 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_776edeb4b165db8bf8e4",
+      "reasons": [
+        "net_return -0.0142 <= 0.0",
+        "sharpe -0.273 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9eb2b8f5fa1d3581cdf9",
+      "reasons": [
+        "net_return -0.0436 <= 0.0",
+        "sharpe -0.361 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2d45e2cd9a871fdc8e57",
+      "reasons": [
+        "net_return -0.0047 <= 0.0",
+        "sharpe -0.071 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_209b112658cb73cebe61",
+      "reasons": [
+        "net_return -0.0409 <= 0.0",
+        "sharpe -0.493 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ff6b4494f2de5bb477af",
+      "reasons": [
+        "sharpe 0.064 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_8f227fc7cd65373b2d50",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_cb24a044cea533e44f72",
+      "reasons": [
+        "sharpe 0.220 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_52dd0c1438fe2302b49b",
+      "reasons": [
+        "net_return -0.0639 <= 0.0",
+        "sharpe -0.595 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_706a03c9599d5172dd18",
+      "reasons": [
+        "sharpe 0.187 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f361097f33538cfba6f7",
+      "reasons": [
+        "net_return -0.0062 <= 0.0",
+        "sharpe -0.109 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ee9f34d4e2c32bdd808c",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_879af94dbecd02170c28",
+      "reasons": [
+        "net_return -0.0272 <= 0.0",
+        "sharpe -0.524 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_e30cfe95438531cc0000",
+      "reasons": [
+        "net_return -0.0632 <= 0.0",
+        "sharpe -0.413 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c520e7a4a8f3fd39db0c",
+      "reasons": [
+        "sharpe 0.275 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_18345d180dd3ea6394c8",
+      "reasons": [
+        "net_return -0.0195 <= 0.0",
+        "sharpe -0.251 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_3668d9d5d111958e1c96",
+      "reasons": [
+        "sharpe 0.207 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_954f0b44a60f38a36892",
+      "reasons": [
+        "net_return -0.0231 <= 0.0",
+        "sharpe -0.257 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_b32681a4f3809a641c6a",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_666d97a38f9808700e91",
+      "reasons": [
+        "net_return -0.0901 <= 0.0",
+        "sharpe -0.746 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_42db89f95791eea04758",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_e4776a1c4ded15e1ce5c",
+      "reasons": [
+        "net_return -0.0246 <= 0.0",
+        "sharpe -0.174 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_cd02c4ee38ecb6e03558",
+      "reasons": [
+        "net_return -0.0406 <= 0.0",
+        "sharpe -0.481 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_dd0a934f7c10ae1258d7",
+      "reasons": [
+        "net_return -0.0148 <= 0.0",
+        "sharpe -0.302 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_24991ecc30d5124658dd",
+      "reasons": [
+        "net_return -0.0350 <= 0.0",
+        "sharpe -0.535 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7934188b6d9968003f43",
+      "reasons": [
+        "net_return -0.0541 <= 0.0",
+        "sharpe -0.884 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7a96cce9c7b114d12e1a",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_37bf0fd0a5274d5139fe",
+      "reasons": [
+        "sharpe 0.107 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_bd08d6a478cf2a9ce58f",
+      "reasons": [
+        "net_return -0.0530 <= 0.0",
+        "sharpe -0.605 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7a35fd620233b303ec04",
+      "reasons": [
+        "net_return -0.0087 <= 0.0",
+        "sharpe -0.118 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_56cbeb3606848e0465a9",
+      "reasons": [
+        "net_return -0.0403 <= 0.0",
+        "sharpe -0.400 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_65d16efb047fa2b98c20",
+      "reasons": [
+        "net_return -0.0201 <= 0.0",
+        "sharpe -0.127 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_db13c5e0ed20081386ab",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_f32c8f0fbbb02b1ab3c2",
+      "reasons": [
+        "net_return -0.0070 <= 0.0",
+        "sharpe -0.119 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f2f09e18ebe85ac6aaed",
+      "reasons": [
+        "net_return -0.0098 <= 0.0",
+        "sharpe -0.170 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d80c30ca09eb99a85753",
+      "reasons": [
+        "net_return -0.0092 <= 0.0",
+        "sharpe -0.177 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_6b58623974449eeea574",
+      "reasons": [
+        "net_return -0.0176 <= 0.0",
+        "sharpe -0.112 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_22471667bb9fd36a3846",
+      "reasons": [
+        "net_return -0.0107 <= 0.0",
+        "sharpe -0.159 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_71351ae66a7ee0f55f2f",
+      "reasons": [
+        "net_return -0.0167 <= 0.0",
+        "sharpe -0.252 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d272e26a3d4660c6685e",
+      "reasons": [
+        "net_return -0.0449 <= 0.0",
+        "sharpe -0.460 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_6032ba5bbae9a5ea7f1d",
+      "reasons": [
+        "net_return -0.0239 <= 0.0",
+        "sharpe -0.286 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a54edbc124f7c4469503",
+      "reasons": [
+        "sharpe 0.190 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2aebba49a6e2591f5272",
+      "reasons": [
+        "net_return -0.0356 <= 0.0",
+        "sharpe -0.425 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_34e3461e8efc4c8f505c",
+      "reasons": [
+        "net_return -0.0070 <= 0.0",
+        "sharpe -0.103 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c6b83f48e87a3e188a4d",
+      "reasons": [
+        "net_return -0.0415 <= 0.0",
+        "sharpe -0.400 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_cbccf452159e7b00117b",
+      "reasons": [
+        "net_return -0.0373 <= 0.0",
+        "sharpe -0.669 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a6e5a48c5aa4b972d292",
+      "reasons": [
+        "net_return -0.0096 <= 0.0",
+        "sharpe -0.098 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c22c4791f606ab13f5cc",
+      "reasons": [
+        "net_return -0.0409 <= 0.0",
+        "sharpe -0.739 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_853e0f4eafaea8158cbe",
+      "reasons": [
+        "net_return -0.0714 <= 0.0",
+        "sharpe -1.076 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_bb6ac387bb644799746f",
+      "reasons": [
+        "net_return -0.0251 <= 0.0",
+        "sharpe -0.420 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_13559e9a2c3959620393",
+      "reasons": [
+        "net_return -0.0327 <= 0.0",
+        "sharpe -0.471 < 0.3"
+      ],
+      "status": "hard_reject"
+    }
+  ]
+}
