@@ -1,0 +1,44 @@
+{
+  "calibration_verified": false,
+  "effective_trials": {
+    "li_ji": 531.0000000000032,
+    "n_components_95": 180,
+    "n_series": 5184,
+    "participation_ratio": 7.542676189852836,
+    "rank_bound_T": 1259
+  },
+  "n_configs_with_defined_sharpe": 5184,
+  "primary_method": "li_ji",
+  "research_history": [
+    {
+      "n_configs": 308832,
+      "name": "ma_crossover (ma_v1 + ma_v2, SPY/QQQ)",
+      "note": "Closest prior search: long-only overnight MA crossover on SPY/QQQ 5m/15m/1h, 2018-2024 (holdout SPY already seen through the Donchian ablation). This grid deliberately does not narrow to its optimum."
+    },
+    {
+      "n_configs": 59904,
+      "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+      "note": "Trend-following breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+    },
+    {
+      "n_configs": 46224,
+      "name": "noise_band (ES/NQ, v1-v4)",
+      "note": "Intraday momentum cousin; results seen."
+    }
+  ],
+  "serial_dependence": "lag1_effective_n",
+  "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+  "trial_count_options": {
+    "li_ji": 531.0000000000032,
+    "participation_ratio": 7.542676189852836,
+    "raw": 5184.0,
+    "raw_plus_known_prior": 420144.0
+  },
+  "unresolved": [
+    "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+    "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+    "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+    "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+  ],
+  "variance_of_trial_sharpes_per_period": 0.0006905550738913956
+}

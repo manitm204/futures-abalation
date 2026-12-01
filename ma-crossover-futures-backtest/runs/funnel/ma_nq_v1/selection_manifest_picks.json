@@ -1,0 +1,187 @@
+{
+ "acceptance_holdout": {
+  "max_drawdown": -0.3,
+  "min_completed_trades": null,
+  "min_net_return": 0.0,
+  "min_sharpe": 0.0
+ },
+ "acceptance_validation": {
+  "max_drawdown": -0.3,
+  "min_completed_trades": 40,
+  "min_net_return": 0.0,
+  "min_sharpe": 0.3
+ },
+ "candidates": [
+  {
+   "cluster": 57,
+   "config_id": "cfg_acaf7a5f3b3d143cbeb0",
+   "dev_net_return": 0.8412873629049229,
+   "dev_order": 12,
+   "dev_sharpe": 1.4142204809442782,
+   "n_profitable_years": 5,
+   "neighbor_median_sharpe": 1.193134007959403,
+   "params": {
+    "adx_filter": "off",
+    "direction": "long",
+    "fast_length": 3,
+    "hold": "session",
+    "ma_type": "EMA",
+    "slow_length": 144,
+    "stop": "1.5",
+    "symbol": "NQ",
+    "timeframe": "5min"
+   },
+   "stability_median_sharpe": 1.4519669110176747
+  },
+  {
+   "cluster": 143,
+   "config_id": "cfg_2ba88a94f1506c9ad187",
+   "dev_net_return": 1.20145710953572,
+   "dev_order": 14,
+   "dev_sharpe": 1.374844523384343,
+   "n_profitable_years": 5,
+   "neighbor_median_sharpe": 1.2657404500314864,
+   "params": {
+    "adx_filter": "off",
+    "direction": "both",
+    "fast_length": 3,
+    "hold": "session",
+    "ma_type": "SMA",
+    "slow_length": 144,
+    "stop": "1.5",
+    "symbol": "NQ",
+    "timeframe": "5min"
+   },
+   "stability_median_sharpe": 1.4210992728410785
+  },
+  {
+   "cluster": 230,
+   "config_id": "cfg_f417b85bb255a2d3f237",
+   "dev_net_return": 1.8210775659863927,
+   "dev_order": 40,
+   "dev_sharpe": 1.4391916452525888,
+   "n_profitable_years": 5,
+   "neighbor_median_sharpe": 1.2166744165128156,
+   "params": {
+    "adx_filter": "off",
+    "direction": "both",
+    "fast_length": 2,
+    "hold": "session",
+    "ma_type": "EMA",
+    "slow_length": 55,
+    "stop": "3.0",
+    "symbol": "NQ",
+    "timeframe": "15min"
+   },
+   "stability_median_sharpe": 1.327887133038387
+  },
+  {
+   "cluster": 323,
+   "config_id": "cfg_59814610dafc03937003",
+   "dev_net_return": 0.7567467543671558,
+   "dev_order": 103,
+   "dev_sharpe": 1.2349397942772586,
+   "n_profitable_years": 5,
+   "neighbor_median_sharpe": 1.07400425976361,
+   "params": {
+    "adx_filter": "20",
+    "direction": "both",
+    "fast_length": 8,
+    "hold": "session",
+    "ma_type": "EMA",
+    "slow_length": 233,
+    "stop": "1.5",
+    "symbol": "NQ",
+    "timeframe": "5min"
+   },
+   "stability_median_sharpe": 1.2007778487469056
+  }
+ ],
+ "code_version": "075819f750ccc99ff8dd45a3b669d1ed553655bb",
+ "config_sha256": "a319bb94eb1f2f96874e3b06d83af4fc519c642ba1d9a93a4c3feff7e9daa771",
+ "data_windows": {
+  "clean_root": "data/clean",
+  "development": {
+   "end": "2022-12-31",
+   "start": "2018-01-01"
+  },
+  "holdout": {
+   "end": null,
+   "start": "2025-01-01"
+  },
+  "timeframes": [
+   "5min",
+   "15min"
+  ],
+  "validation": {
+   "end": "2024-12-31",
+   "start": "2023-01-01"
+  }
+ },
+ "experiment_id": "ma_nq_v1",
+ "frozen_at": "2026-11-30T14:03:11.010388+00:00",
+ "frozen_manifest_sha256": "0ba81a208835215e7ae696b94a447f992e43edc91ce08427c754389c0cec81d8",
+ "git_diff_sha256": "920bb881a8a2c2a9812048dc9a7f57a252c55ca52bf950646ac4f1eaf6215beb",
+ "git_dirty": true,
+ "seed": 2026113002,
+ "selection_rules": {
+  "gates": [
+   "1 integrity",
+   "2 trade count",
+   "3 performance & risk",
+   "4 parameter stability",
+   "5 time stability",
+   "6 dedup (complete linkage, best 2 per cluster)",
+   "7 execution stress"
+  ],
+  "ordering": "median stage-4 Sharpe (local_perturbation) desc, profitable dev years desc, dev Sharpe desc, config_id asc",
+  "validation_is_not_used_for_ranking": true
+ },
+ "sizing_and_costs": {
+  "allow_overlapping_trades": false,
+  "allow_pyramiding": false,
+  "allow_short": false,
+  "commission_minimum": 0.0,
+  "commission_per_contract": 2.5,
+  "commission_per_share": 0.0,
+  "extended_hours_slippage_multiplier": 1.0,
+  "fractional_shares": false,
+  "include_sec_finra_fees": false,
+  "instrument_type": "futures",
+  "intrabar_collision_mode": "stop_first",
+  "leverage": 1.0,
+  "max_open_positions_per_symbol": 1,
+  "risk_per_trade_pct": 0.0025,
+  "slippage_bps_limit_adverse": 0.0,
+  "slippage_bps_market": 0.0,
+  "slippage_bps_stop": 0.0,
+  "slippage_ticks_market": 1.0,
+  "slippage_ticks_stop": 1.0,
+  "starting_equity": 1000000.0
+ },
+ "subset_note": "8 picks (ES+NQ) fixed 2026-11-30 before any holdout access. Rule: session hold only; passed validation; validation luck >= 95%; all stage-4 local moves profitable; transfer-symbol dev Sharpe >= 0.5; then the first 4 per market in dev order, skipping a repeat of an already-picked (bar size, slow length, direction). Validation not used to rank.",
+ "symbol": "NQ",
+ "validated_at": "2026-11-30T14:03:57.732454+00:00",
+ "validation_summary": [
+  {
+   "config_id": "cfg_acaf7a5f3b3d143cbeb0",
+   "reasons": [],
+   "status": "pass"
+  },
+  {
+   "config_id": "cfg_2ba88a94f1506c9ad187",
+   "reasons": [],
+   "status": "pass"
+  },
+  {
+   "config_id": "cfg_f417b85bb255a2d3f237",
+   "reasons": [],
+   "status": "pass"
+  },
+  {
+   "config_id": "cfg_59814610dafc03937003",
+   "reasons": [],
+   "status": "pass"
+  }
+ ]
+}
