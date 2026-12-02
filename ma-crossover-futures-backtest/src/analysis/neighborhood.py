@@ -530,3 +530,10 @@ LATTICE_DN_V1_5M = Lattice({"channel_lookback": [20, 40, 80, 160], **_DN_V1_SHAR
 FIXED_AXES_MA = ["symbol", "timeframe", "ma_type", "direction", "hold"]
 LATTICE_MA_V1 = Lattice({"fast_length": [2, 3, 5, 8, 13, 21], "slow_length": [34, 55, 89, 144, 233, 377],
                          "stop": ["1.5", "3.0", "none"], "adx_filter": ["30", "20", "off"]}, FIXED_AXES_MA)
+
+
+# MA crossover futures v2 (GC / CL / 6E). The filter (off / ADX / MA separation) is a fixed axis: the two
+# filters are different features, not points on one scale.
+FIXED_AXES_MA_V2 = ["symbol", "timeframe", "ma_type", "direction", "hold", "filter"]
+LATTICE_MA_V2 = Lattice({"fast_length": [3, 8, 21], "slow_length": [34, 144, 610],
+                         "stop": ["1.5", "3.0", "none"]}, FIXED_AXES_MA_V2)

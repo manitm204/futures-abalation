@@ -1,0 +1,65 @@
+{
+  "acceptance": {
+    "execution": "topstep",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "positive_at_1.5x_costs": true
+  },
+  "candidates": [
+    {
+      "config_id": "cfg_bd981d166e5d6dc08652",
+      "dev_order": 4,
+      "params": {
+        "adx_filter": "20",
+        "direction": "long",
+        "fast_length": 13,
+        "hold": "overnight",
+        "ma_type": "EMA",
+        "slow_length": 144,
+        "stop": "1.5",
+        "symbol": "RTY",
+        "timeframe": "5min"
+      },
+      "rank": 1,
+      "score": 0.8559782608695651
+    },
+    {
+      "config_id": "cfg_b999b0ac55426543043c",
+      "dev_order": 17,
+      "params": {
+        "adx_filter": "off",
+        "direction": "long",
+        "fast_length": 8,
+        "hold": "overnight",
+        "ma_type": "EMA",
+        "slow_length": 89,
+        "stop": "1.5",
+        "symbol": "RTY",
+        "timeframe": "15min"
+      },
+      "rank": 2,
+      "score": 0.677536231884058
+    }
+  ],
+  "created_at": "2026-12-02T00:46:10.909847+00:00",
+  "criteria": [
+    "dev_sharpe",
+    "val_sharpe",
+    "val_pf",
+    "val_luck",
+    "local_median_sharpe",
+    "local_frac_profitable",
+    "neighbor_median_sharpe",
+    "breakeven_cost_x",
+    "worst_dev_year",
+    "transfer_es_sharpe",
+    "topstep_dev_sharpe",
+    "topstep_val_sharpe"
+  ],
+  "experiment_id": "ma_rty_v1",
+  "market": "RTY",
+  "n_meeting_floors": 9,
+  "pool_size": 46,
+  "rule": "development + validation data only, through 2024-12-31; nothing from 2025+):\n  pool    = every frozen representative that passed validation (runs/funnel/ma_{ym,rty}_v1);\n  floors  = beats >= 90% of random entries on validation (user rule, 2026-11-30) and every stage-4 local move\n            profitable on dev;\n  score   = mean percentile rank, within the market, of 12 criteria:\n            dev Sharpe, val Sharpe, val profit factor, val luck (share of random runs beaten), local-move median\n            Sharpe, local-move share profitable, grid-neighbour median Sharpe, break-even cost multiple, worst dev\n            calendar-year return, transfer-market (ES) dev Sharpe, and the Topstep-hours execution's dev and val\n            Sharpe (src/strategies/ma_futures/topstep.py: flat 16:00, re-enter 18:00, stop live overnight);\n  picks   = the best 2 by score per market from different stage-6 families (dedup clusters).\n  Writes picks.json and manifest_<m>.json (with the acceptance rules below) BEFORE any holdout access."
+}

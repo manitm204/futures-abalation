@@ -1,0 +1,421 @@
+{
+  "data_access": {
+    "actual_last_session": "2022-12-30",
+    "command": "develop",
+    "experiment_id": "ma_gc_v2",
+    "first_session": "2018-01-02",
+    "manifest_sha256": null,
+    "n_partitions": 60,
+    "partition_fingerprint": "6b5285190d955ffb",
+    "phase": "development",
+    "phase_end": "2022-12-31",
+    "rows": 1743315,
+    "symbol": "GC"
+  },
+  "data_history": {
+    "holdout_note": "No MA crossover metrics have been computed on GC futures 2025+. The ES/NQ MA holdout was read on 2026-11-30, and other families were scored on GC 2025+, so the researcher has seen how that period treated trend following.",
+    "holdout_previously_inspected": false,
+    "validation_note": "No MA crossover has been scored on GC futures. GC 2023-2024 gated other families (Donchian v2, mean reversion, squeeze and more), and the researcher has read those results; the ES/NQ MA v1 results (which covered 2023-2024 and the 2025+ holdout) shaped this grid. Treated as used for selection.",
+    "validation_previously_used_for_selection": true
+  },
+  "dsr": {
+    "calibration_verified": false,
+    "effective_trials": {
+      "li_ji": 392.000000000001,
+      "n_components_95": 168,
+      "n_series": 2916,
+      "participation_ratio": 10.80758750948045,
+      "rank_bound_T": 1239
+    },
+    "n_configs_with_defined_sharpe": 2916,
+    "primary_method": "li_ji",
+    "research_history": [
+      {
+        "n_configs": 308832,
+        "name": "ma_crossover (ma_v1 + ma_v2, SPY/QQQ)",
+        "note": "Closest prior search: long-only overnight MA crossover on SPY/QQQ 5m/15m/1h, 2018-2024 (holdout SPY already seen through the Donchian ablation). This grid deliberately does not narrow to its optimum."
+      },
+      {
+        "n_configs": 10368,
+        "name": "ma_futures_v1 (ES/NQ)",
+        "note": "Same strategy on ES and NQ, 2026-11-30; its lessons (drift, short side, slower pairs, stops) shaped this grid."
+      },
+      {
+        "n_configs": 59904,
+        "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+        "note": "Trend-following breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+      },
+      {
+        "n_configs": 46224,
+        "name": "noise_band (ES/NQ, v1-v4)",
+        "note": "Intraday momentum cousin; results seen."
+      }
+    ],
+    "serial_dependence": "lag1_effective_n",
+    "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+    "trial_count_options": {
+      "li_ji": 392.000000000001,
+      "participation_ratio": 10.80758750948045,
+      "raw": 2916.0,
+      "raw_plus_known_prior": 428244.0
+    },
+    "unresolved": [
+      "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+      "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+      "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+      "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+    ],
+    "variance_of_trial_sharpes_per_period": 0.0005470426289624783
+  },
+  "elapsed_s": 77.7,
+  "experiment_id": "ma_gc_v2",
+  "frozen_manifest_sha256": "ffef991bc43d4f09b5b0fbc9ab4ac22a242c1701e45d260533325d76fc562009",
+  "instrument_type": "futures",
+  "integrity": {
+    "checks_per_config": [
+      "regime_not_per_rule",
+      "run_not_started_by_cross",
+      "entry_in_disarmed_run",
+      "direction_not_allowed",
+      "adx_filter_not_met",
+      "sep_filter_not_met",
+      "entry_inside_last_entry_cutoff",
+      "entry_not_next_bar",
+      "entry_fill_better_than_market",
+      "stop_not_per_rule",
+      "stop_exit_without_touch",
+      "stop_fill_better_than_rule",
+      "exit_not_at_first_event",
+      "cross_exit_not_per_rule",
+      "eod_exit_not_at_session_close",
+      "exit_fill_better_than_market",
+      "exit_before_entry",
+      "position_held_overnight",
+      "overlapping_positions",
+      "signal_not_taken",
+      "position_exceeds_equity",
+      "forced_close_not_final_trade",
+      "commission_below_minimum"
+    ],
+    "cut_fractions": [
+      0.3,
+      0.6000000000000001,
+      0.9
+    ],
+    "failures": {},
+    "truncation_sample": 40
+  },
+  "mode": "development_only",
+  "n_configs": 2916,
+  "n_frozen_candidates": 1,
+  "provenance": {
+    "available_data_endpoint_per_manifest": {
+      "CL": "2026-10-16",
+      "GC": "2026-10-16"
+    },
+    "config_path": "configs/funnel/ma_funnel_gc_v2.yaml",
+    "config_sha256": "090976b73177c342c9a9f7aa8d2c738420a811729e921dda6005fa14900cb76c",
+    "created_at": "2026-12-01T21:31:59.293464+00:00",
+    "data_manifests": {
+      "CL": {
+        "actual_coverage_end": "2026-10-16",
+        "actual_coverage_start": "2018-01-02",
+        "adjustment_status": "back_adjusted_difference",
+        "cleaning_version": "1.0.0",
+        "download_timestamp": "2026-10-19T17:34:44.225120+00:00",
+        "provider": "databento",
+        "row_count": 3081210,
+        "schema_version": "1.0.0"
+      },
+      "GC": {
+        "actual_coverage_end": "2026-10-16",
+        "actual_coverage_start": "2018-01-02",
+        "adjustment_status": "back_adjusted_difference",
+        "cleaning_version": "1.0.0",
+        "download_timestamp": "2026-10-19T17:34:44.225120+00:00",
+        "provider": "databento",
+        "row_count": 3071271,
+        "schema_version": "1.0.0"
+      }
+    },
+    "git_commit": "da230f9080e66e2ecbd11cc79d183dd5e6680af5",
+    "git_diff_sha256": "5cdc00675822063e20fc3c9827ec51eb2c1d8323b4996fc2be38c5689bbecfad",
+    "git_dirty": true,
+    "seed": 2026120101
+  },
+  "rejection_reason_counts": {
+    "s2:hard_reject:completed_trades": 429,
+    "s2:hard_reject:years_with_>=10_trades": 230,
+    "s3:hard_reject:max_drawdown": 385,
+    "s3:hard_reject:net_return": 2039,
+    "s3:hard_reject:sharpe": 2486
+  },
+  "survivor_table": [
+    {
+      "evaluated": 2916,
+      "kind": "universe",
+      "passed": 2916,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 100.0,
+      "stage": "0 universe"
+    },
+    {
+      "evaluated": 2916,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 2916,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 100.0,
+      "stage": "1 backtest integrity",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 2916,
+      "hard_reject": 429,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 2487,
+      "pct_of_previous": 85.2880658436214,
+      "pct_of_universe": 85.2880658436214,
+      "stage": "2 trade count & coverage",
+      "with_warnings": 2335
+    },
+    {
+      "evaluated": 2487,
+      "hard_reject": 2486,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 1,
+      "pct_of_previous": 0.04020908725371934,
+      "pct_of_universe": 0.03429355281207133,
+      "stage": "3 performance & risk",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 1,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 1,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 0.03429355281207133,
+      "stage": "4 parameter stability",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 1,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 1,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 0.03429355281207133,
+      "stage": "5 time stability",
+      "with_warnings": 1
+    },
+    {
+      "deduplicated": 0,
+      "evaluated": 1,
+      "kind": "dedup",
+      "n_clusters": 1,
+      "note": "best 2 per cluster",
+      "passed": 1,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 0.03429355281207133,
+      "stage": "6 deduplication"
+    },
+    {
+      "evaluated": 1,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 1,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 0.03429355281207133,
+      "stage": "7 execution stress",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": null,
+      "kind": "hard_gate",
+      "note": "not run in `develop`; run the `validate` command on the frozen manifest",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "8 frozen validation"
+    },
+    {
+      "evaluated": 1,
+      "kind": "diagnostic_only",
+      "note": "diagnostic only: unverified: 1",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "9 DSR / transfer"
+    },
+    {
+      "evaluated": null,
+      "kind": "explicit_command",
+      "note": "not run; `final-test` command only",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "10 final holdout"
+    }
+  ],
+  "symbol": "GC",
+  "thresholds": {
+    "confidence": {
+      "dsr_calibration_verified": false,
+      "dsr_threshold": 0.95,
+      "effective_trials_method": "li_ji",
+      "serial_dependence": "lag1_effective_n",
+      "transfer_symbol": "CL"
+    },
+    "data": {
+      "clean_root": "data/clean",
+      "development": {
+        "end": "2022-12-31",
+        "start": "2018-01-01"
+      },
+      "holdout": {
+        "end": null,
+        "start": "2025-01-01"
+      },
+      "timeframes": [
+        "5min",
+        "15min",
+        "1h"
+      ],
+      "validation": {
+        "end": "2024-12-31",
+        "start": "2023-01-01"
+      }
+    },
+    "data_history": {
+      "holdout_note": "No MA crossover metrics have been computed on GC futures 2025+. The ES/NQ MA holdout was read on 2026-11-30, and other families were scored on GC 2025+, so the researcher has seen how that period treated trend following.",
+      "holdout_previously_inspected": false,
+      "validation_note": "No MA crossover has been scored on GC futures. GC 2023-2024 gated other families (Donchian v2, mean reversion, squeeze and more), and the researcher has read those results; the ES/NQ MA v1 results (which covered 2023-2024 and the 2025+ holdout) shaped this grid. Treated as used for selection.",
+      "validation_previously_used_for_selection": true
+    },
+    "dedup": {
+      "corr_threshold": 0.8,
+      "linkage": "complete",
+      "reps_per_cluster": 2,
+      "return_basis": "monthly"
+    },
+    "execution": {
+      "baseline": "configs/execution/futures.yaml"
+    },
+    "execution_stress": {
+      "breakeven_max_multiplier": 25.0,
+      "diagnostic_cost_multipliers": [
+        2.0
+      ],
+      "entry_delay_bars": 1,
+      "gate_cost_multiplier": 1.5,
+      "missed_entry_frac": 0.1,
+      "missed_entry_sims": 100
+    },
+    "holdout": {
+      "acceptance": {
+        "max_drawdown": -0.3,
+        "min_completed_trades": null,
+        "min_net_return": 0.0,
+        "min_sharpe": 0.0
+      }
+    },
+    "integrity": {
+      "truncation_check_sample": 40,
+      "truncation_points": 3
+    },
+    "metrics": {
+      "cash_treatment": "Idle cash earns 0% and the Sharpe excess return is measured against a 0% risk-free rate, so the two assumptions are consistent.",
+      "drawdown_basis": "daily session-close mark-to-market (understates intraday DD)",
+      "periods_per_year": 252,
+      "return_frequency": "daily",
+      "risk_free_rate_annual": 0.0
+    },
+    "parameter_stability": {
+      "local": {
+        "adx_abs": 5.0,
+        "band_mult_abs": null,
+        "buffer_atr_abs": null,
+        "entry_z_abs": null,
+        "exit_z_abs": null,
+        "int_rel": 0.2,
+        "kc_mult_abs": null,
+        "max_range_atr_abs": null,
+        "min_box_atr_abs": null,
+        "sep_atr_abs": 0.25,
+        "stop_atr_abs": 0.5,
+        "target_r_abs": null,
+        "vol_mult_abs": null
+      },
+      "min_frac_profitable": 0.7,
+      "min_median_sharpe": 0.5,
+      "mode": "local_perturbation",
+      "neighbor_mode": "single_axis",
+      "perturbation": {
+        "float_rel_step": 0.1,
+        "integer_rel_step": 0.15,
+        "n_per_config": 20,
+        "z_abs": null
+      },
+      "prescreen": {
+        "max_configs": 3000,
+        "per_cluster": 3
+      }
+    },
+    "performance": {
+      "max_drawdown": -0.3,
+      "max_drawdown_source": "src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct",
+      "min_net_return": 0.0,
+      "min_sharpe": 0.75
+    },
+    "research_history": [
+      {
+        "n_configs": 308832,
+        "name": "ma_crossover (ma_v1 + ma_v2, SPY/QQQ)",
+        "note": "Closest prior search: long-only overnight MA crossover on SPY/QQQ 5m/15m/1h, 2018-2024 (holdout SPY already seen through the Donchian ablation). This grid deliberately does not narrow to its optimum."
+      },
+      {
+        "n_configs": 10368,
+        "name": "ma_futures_v1 (ES/NQ)",
+        "note": "Same strategy on ES and NQ, 2026-11-30; its lessons (drift, short side, slower pairs, stops) shaped this grid."
+      },
+      {
+        "n_configs": 59904,
+        "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+        "note": "Trend-following breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+      },
+      {
+        "n_configs": 46224,
+        "name": "noise_band (ES/NQ, v1-v4)",
+        "note": "Intraday momentum cousin; results seen."
+      }
+    ],
+    "seed": 2026120101,
+    "strategy": "ma_futures_v2",
+    "symbol": "GC",
+    "time_stability": {
+      "min_profitable_years": 3,
+      "top_trades_frac": 0.05,
+      "top_trades_k": 5
+    },
+    "trade_count": {
+      "min_completed_trades": 100,
+      "min_trades_per_year": 10,
+      "min_years_meeting_floor": 4
+    },
+    "validation": {
+      "max_drawdown": -0.3,
+      "min_completed_trades": 40,
+      "min_net_return": 0.0,
+      "min_sharpe": 0.3
+    },
+    "version": 1
+  },
+  "transfer_symbol": "CL"
+}

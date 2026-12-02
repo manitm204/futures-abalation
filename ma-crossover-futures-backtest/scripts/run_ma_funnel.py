@@ -37,7 +37,7 @@ import numpy as np
 import polars as pl
 import typer
 
-from src.analysis.neighborhood import LATTICE_MA_V1, NeighborhoodStats, neighborhood_stats
+from src.analysis.neighborhood import LATTICE_MA_V1, LATTICE_MA_V2, NeighborhoodStats, neighborhood_stats
 from src.analysis.stability import correlation_eigenvalues, dsr_audit, effective_number_of_trials
 from src.data.aggregation import AGG_INTERVAL_MINUTES, aggregate_bars
 from src.experiments.data_access import (
@@ -84,10 +84,10 @@ from src.experiments.funnel_robustness import (
     perturbations_ma,
     quantile,
 )
-from src.experiments.ma_grid import ma_grid_v1
+from src.experiments.ma_grid import ma_grid_v1, ma_grid_v2
 from src.experiments.ma_integrity import CHECKS, truncation_invariance
 from src.strategies.ma_futures.backtest import MAParams
-from src.strategies.ma_futures.config import MAFuturesV1Config
+from src.strategies.ma_futures.config import MAFuturesV1Config, MAFuturesV2Config
 from src.utils.hashing import canonical_json
 from src.utils.logging import configure_logging, get_logger
 from src.utils.seeds import derive_seed
@@ -100,10 +100,15 @@ PREP_SOURCES = ["src/strategies/ma_futures/backtest.py", "src/strategies/ma_futu
                 "src/strategies/mean_reversion/backtest.py", "src/features/atr.py", "src/features/adx.py",
                 "src/analysis/daily_performance.py", "src/experiments/funnel_prep.py", "src/experiments/ma_integrity.py"]
 MA_KEYS = ("symbol", "timeframe", "ma_type", "fast_length", "slow_length", "direction", "hold", "stop", "adx_filter")
+MA_KEYS_V2 = ("symbol", "timeframe", "ma_type", "fast_length", "slow_length", "direction", "hold", "stop", "filter")
 SPACES = {
     "ma_futures_v1": {
         "grid": ma_grid_v1, "cls": MAFuturesV1Config, "lattice": LATTICE_MA_V1,
         "perturb": perturbations_ma, "local": local_perturbations_ma, "keys": MA_KEYS,
+    },
+    "ma_futures_v2": {
+        "grid": ma_grid_v2, "cls": MAFuturesV2Config, "lattice": LATTICE_MA_V2,
+        "perturb": perturbations_ma, "local": local_perturbations_ma, "keys": MA_KEYS_V2,
     },
 }
 SPACE = SPACES["ma_futures_v1"]

@@ -27,7 +27,7 @@ from src.utils.config_models import ExecutionConfig
 _EPS = 1e-9
 
 CHECKS = ["regime_not_per_rule", "run_not_started_by_cross", "entry_in_disarmed_run", "direction_not_allowed",
-          "adx_filter_not_met", "entry_inside_last_entry_cutoff", "entry_not_next_bar",
+          "adx_filter_not_met", "sep_filter_not_met", "entry_inside_last_entry_cutoff", "entry_not_next_bar",
           "entry_fill_better_than_market", "stop_not_per_rule", "stop_exit_without_touch",
           "stop_fill_better_than_rule", "exit_not_at_first_event", "cross_exit_not_per_rule",
           "eod_exit_not_at_session_close", "exit_fill_better_than_market", "exit_before_entry",
@@ -52,11 +52,22 @@ def _regime(close: np.ndarray, kind: str, fast: int, slow: int):
     end = idx.groupby(grp).transform("max").to_numpy()
     prev = key.shift().to_numpy()
     armed = (start > 0) & (prev[start] != 99) & np.isin(key.to_numpy()[start], (1.0, -1.0))
-    return reg.to_numpy(), start, end, armed
+    return reg.to_numpy(), start, end, armed, (f - sl).abs().to_numpy()
 
 
-def _eligible(p, data: MAData, reg: np.ndarray, armed: np.ndarray) -> np.ndarray:
-    ok = armed & ((reg == 1) if p.direction == "long" else ((reg == 1) | (reg == -1)))
+def _side_ok(direction: str, reg: np.ndarray) -> np.ndarray:
+    return {"long": reg == 1, "short": reg == -1, "both": (reg == 1) | (reg == -1)}[direction]
+
+
+def _sep_ok(p, data: MAData, sep: np.ndarray) -> np.ndarray:
+    if p.min_sep_atr is None:
+        return np.ones(len(sep), dtype=bool)
+    # ATR from src/features/atr.py (unit-tested on its own); the MA gap is the pandas recomputation
+    return np.nan_to_num(sep, nan=-1.0) >= p.min_sep_atr * np.nan_to_num(data.atr(ATR_PERIOD), nan=np.inf)
+
+
+def _eligible(p, data: MAData, reg: np.ndarray, armed: np.ndarray, sep: np.ndarray) -> np.ndarray:
+    ok = armed & _side_ok(p.direction, reg) & _sep_ok(p, data, sep)
     if p.min_adx is not None:
         a = data.adx(ADX_PERIOD)
         ok &= np.nan_to_num(a, nan=-1.0) >= p.min_adx
@@ -70,8 +81,9 @@ def check_sim_integrity(sim: SimResult, data: MAData, exec_config: ExecutionConf
     issues: set[str] = set()
     p = as_params(cfg)
     o, h, lo, c, n = data.open, data.high, data.low, data.close, data.n
-    reg, start, end, armed = _regime(c, p.ma_type, p.fast_length, p.slow_length)
-    elig = _eligible(p, data, reg, armed)
+    reg, start, end, armed, sep = _regime(c, p.ma_type, p.fast_length, p.slow_length)
+    elig = _eligible(p, data, reg, armed, sep)
+    sep_ok = _sep_ok(p, data, sep)
     atr14 = data.atr(ATR_PERIOD)  # src/features/atr.py is unit-tested on its own
     session = p.hold == "session"
     k_, e_, x_, d_ = sim.signal_idx, sim.entry_idx, sim.exit_idx, sim.side
@@ -114,8 +126,10 @@ def check_sim_integrity(sim: SimResult, data: MAData, exec_config: ExecutionConf
             issues.add("run_not_started_by_cross")
         if int(start[k]) in dead:
             issues.add("entry_in_disarmed_run")
-        if p.direction == "long" and d < 0:
+        if (p.direction == "long" and d < 0) or (p.direction == "short" and d > 0):
             issues.add("direction_not_allowed")
+        if not sep_ok[k]:
+            issues.add("sep_filter_not_met")
         if p.min_adx is not None and not (np.isfinite(data.adx(ADX_PERIOD)[k]) and data.adx(ADX_PERIOD)[k] >= p.min_adx):
             issues.add("adx_filter_not_met")
         if session:

@@ -419,6 +419,8 @@ def perturbations_ma(p: MAParams, *, config_id: str, base_seed: int, pcfg: Pertu
             kw["stop_atr"] = max(0.25, p.stop_atr * (1 + float(rng.uniform(-rel, rel))))
         if p.min_adx is not None:
             kw["min_adx"] = max(5.0, p.min_adx * (1 + float(rng.uniform(-rel, rel))))
+        if getattr(p, "min_sep_atr", None) is not None:
+            kw["min_sep_atr"] = max(0.05, p.min_sep_atr * (1 + float(rng.uniform(-rel, rel))))
         out.append(replace(p, **kw))
     return out
 
@@ -449,4 +451,7 @@ def local_perturbations_ma(p: MAParams, lcfg) -> list[tuple[str, MAParams]]:
     if p.min_adx is not None:
         a = lcfg.adx_abs if lcfg.adx_abs is not None else 5.0
         add("min_adx", (max(5.0, round(p.min_adx - a, 6)), round(p.min_adx + a, 6)), "min_adx")
+    if getattr(p, "min_sep_atr", None) is not None:
+        a = lcfg.sep_atr_abs if lcfg.sep_atr_abs is not None else 0.25
+        add("min_sep_atr", (max(0.05, round(p.min_sep_atr - a, 6)), round(p.min_sep_atr + a, 6)), "min_sep_atr")
     return out

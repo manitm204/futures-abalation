@@ -1,0 +1,49 @@
+{
+  "calibration_verified": false,
+  "effective_trials": {
+    "li_ji": 358.0000000000003,
+    "n_components_95": 144,
+    "n_series": 2916,
+    "participation_ratio": 11.204257951083534,
+    "rank_bound_T": 1258
+  },
+  "n_configs_with_defined_sharpe": 2916,
+  "primary_method": "li_ji",
+  "research_history": [
+    {
+      "n_configs": 308832,
+      "name": "ma_crossover (ma_v1 + ma_v2, SPY/QQQ)",
+      "note": "Closest prior search: long-only overnight MA crossover on SPY/QQQ 5m/15m/1h, 2018-2024 (holdout SPY already seen through the Donchian ablation). This grid deliberately does not narrow to its optimum."
+    },
+    {
+      "n_configs": 10368,
+      "name": "ma_futures_v1 (ES/NQ)",
+      "note": "Same strategy on ES and NQ, 2026-11-30; its lessons (drift, short side, slower pairs, stops) shaped this grid."
+    },
+    {
+      "n_configs": 59904,
+      "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+      "note": "Trend-following breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+    },
+    {
+      "n_configs": 46224,
+      "name": "noise_band (ES/NQ, v1-v4)",
+      "note": "Intraday momentum cousin; results seen."
+    }
+  ],
+  "serial_dependence": "lag1_effective_n",
+  "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+  "trial_count_options": {
+    "li_ji": 358.0000000000003,
+    "participation_ratio": 11.204257951083534,
+    "raw": 2916.0,
+    "raw_plus_known_prior": 428244.0
+  },
+  "unresolved": [
+    "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+    "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+    "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+    "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+  ],
+  "variance_of_trial_sharpes_per_period": 0.0008453385492805947
+}

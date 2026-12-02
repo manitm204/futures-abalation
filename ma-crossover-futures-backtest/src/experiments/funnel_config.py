@@ -100,6 +100,7 @@ class LocalPerturbationCfg(_Frozen):
     buffer_atr_abs: float | None = None     # Donchian: breakout buffer in ATR
     vol_mult_abs: float | None = None       # Donchian: breakout-bar volume multiple
     adx_abs: float | None = None            # MA crossover: ADX threshold
+    sep_atr_abs: float | None = None        # MA crossover v2: MA separation filter in ATR
 
 
 class PrescreenCfg(_Frozen):

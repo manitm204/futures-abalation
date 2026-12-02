@@ -26,7 +26,7 @@ import polars as pl
 import typer
 
 from src.data.futures import session_spec
-from src.experiments.ma_grid import AXES_MA_V1
+from src.experiments.ma_grid import AXES_MA_V1, AXES_MA_V2
 from src.experiments.funnel_config import load_execution_config, load_funnel_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +36,7 @@ app = typer.Typer(add_completion=False)
 # strategy -> (axes, file-key prefix, tab label prefix, heat-map axes (rows, cols))
 SPACES = {
     "ma_futures_v1": (AXES_MA_V1, "ma_crossover", "MA crossover", ("fast_length", "slow_length")),
+    "ma_futures_v2": (AXES_MA_V2, "ma_crossover", "MA crossover", ("fast_length", "slow_length")),
 }
 MARKET_NAMES = {"ES": "E-mini S&P 500", "NQ": "E-mini Nasdaq-100", "YM": "E-mini Dow", "RTY": "E-mini Russell 2000",
                 "CL": "Crude oil", "GC": "Gold", "6E": "Euro FX", "6J": "Japanese yen", "ZN": "10-year T-note",
@@ -43,10 +44,11 @@ MARKET_NAMES = {"ES": "E-mini S&P 500", "NQ": "E-mini Nasdaq-100", "YM": "E-mini
 LABELS = {
     "timeframe": "Bar size", "ma_type": "MA type", "fast_length": "Fast MA (bars)", "slow_length": "Slow MA (bars)",
     "direction": "Direction", "hold": "Holding", "stop": "Stop", "adx_filter": "ADX filter",
+    "filter": "Entry filter",
 }
 SHORT = {"timeframe": "Bar", "ma_type": "MA", "fast_length": "Fast", "slow_length": "Slow", "direction": "Side",
-         "hold": "Hold", "stop": "Stop", "adx_filter": "ADX"}
-MOVES = {"fast_length": "Fast", "slow_length": "Slow", "stop_atr": "Stop", "min_adx": "ADX"}
+         "hold": "Hold", "stop": "Stop", "adx_filter": "ADX", "filter": "Filter"}
+MOVES = {"fast_length": "Fast", "slow_length": "Slow", "stop_atr": "Stop", "min_adx": "ADX", "min_sep_atr": "Sep"}
 
 
 def _val(axis: str, v) -> str:
@@ -54,6 +56,10 @@ def _val(axis: str, v) -> str:
         return "none" if v == "none" else f"{float(v):g} ATR"
     if axis == "adx_filter":
         return "off" if v == "off" else f"ADX ≥ {float(v):g}"
+    if axis == "filter":
+        if v == "off":
+            return "off"
+        return f"ADX ≥ {float(v[3:]):g}" if v.startswith("adx") else f"MAs ≥ {float(v[3:]):g} ATR apart"
     if axis == "hold":
         return {"session": "flat by the close", "overnight": "held overnight"}.get(v, str(v))
     if isinstance(v, float):
@@ -151,7 +157,9 @@ def main(
                     for r in by_id.values()})
     lo = ps.local
     nudges = (f"fast and slow MA length by ±{lo.int_rel:.0%} (rounded, at least one bar, fast kept below slow), an "
-              f"ATR stop by ±{lo.stop_atr_abs:g} and the ADX threshold by ±{lo.adx_abs:g} (\"no stop\" and \"no ADX "
+              f"ATR stop by ±{lo.stop_atr_abs:g}, the ADX threshold by ±{lo.adx_abs:g}"
+              + (f" and the MA separation by ±{lo.sep_atr_abs:g} ATR" if lo.sep_atr_abs is not None else "")
+              + f" (\"no stop\" and \"no "
               "filter\" have nothing to nudge)")
     funnel = [
         {"name": "Start", "sub": "every combination", "n": n,
@@ -311,7 +319,14 @@ def main(
         return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + f" {last} " + xs[-1]
     atr_stops = [f"{float(x):g}" for x in axes["stop"] if x != "none"]
     fasts, slows = [str(x) for x in axes["fast_length"]], [str(x) for x in axes["slow_length"]]
-    adxs = [f"{float(x):g}" for x in axes["adx_filter"] if x != "off"]
+    if "adx_filter" in axes:
+        adxs = [f"{float(x):g}" for x in axes["adx_filter"] if x != "off"]
+        seps = []
+    else:
+        adxs = [x[3:] for x in axes["filter"] if x.startswith("adx")]
+        seps = [x[3:] for x in axes["filter"] if x.startswith("sep")]
+    filt_text = f"ADX(14) ≥ {_words(adxs)} when on" + (
+        f"; or, as an alternative filter, the two MAs at least {_words(seps)} × ATR(14) apart" if seps else "")
     sides = {("long", "both"): "Long only or both ways", ("long", "short", "both"): "Long, short or both"}.get(
         tuple(axes["direction"]), _words([str(x) for x in axes["direction"]]).capitalize())
     dsr = summary["dsr"]
@@ -329,14 +344,16 @@ def main(
                         "below goes short (stop and reverse). Each setting is tested two ways: held overnight until "
                         "the cross back (the classic version), or flat at every session close and re-entered at the "
                         "next open while the trend still holds (the version a Topstep account can trade). Optional "
-                        "ATR stop and ADX trend-strength filter."),
+                        "ATR stop and ADX trend-strength filter"
+                        + (", or an MA-separation filter against whipsaw. Short-only versions are tested too, since "
+                           "these markets have no built-in upward drift." if "filter" in axes else ".")),
             "formula": "regime = sign(MA_fast − MA_slow); enter on the first allowed bar after a cross, exit on the cross back",
             "rules": [
                 {"label": "Enter", "text": f"Fast MA of {_words(fasts)} bars against a slow MA of {_words(slows)} "
                                            "bars, both EMAs or both SMAs of closes, run over the day-session bars "
                                            "across days. A run of bars on one side of the slow MA is tradable only if "
                                            "it began with a real cross. The entry is the first bar of the run where the "
-                                           f"filters hold (ADX(14) ≥ {_words(adxs)} when on), filled at the next "
+                                           f"filters hold ({filt_text}), filled at the next "
                                            "bar's open. Flat-by-the-close versions make no new decision in the last 30 "
                                            "minutes except on the last bar, which fills at the next session's open."},
                 {"label": "Exit", "text": "A cross back exits at the next bar's open (long + short versions reverse "
@@ -361,7 +378,8 @@ def main(
         "finalists": finalists,
         "short_labels": SHORT,
         "exit_labels": [["cross", "cross", "cross back"], ["eod", "close", "session close"], ["stop", "stop", "stop"]],
-        "local_moves": [[k, MOVES[k]] for k in ("fast_length", "slow_length", "stop_atr", "min_adx")],
+        "local_moves": [[k, MOVES[k]] for k in ("fast_length", "slow_length", "stop_atr", "min_adx")
+                        + (("min_sep_atr",) if "filter" in axes else ())],
         "benchmark": {"label": f"Holding {sym} (rolled, unlevered)", **_buy_and_hold(fcfg, sym)},
         "transfer_symbol": fcfg.confidence.transfer_symbol,
         "dsr": {"effective_trials": dsr["effective_trials"]["li_ji"], "raw_trials": dsr["trial_count_options"]["raw"]},

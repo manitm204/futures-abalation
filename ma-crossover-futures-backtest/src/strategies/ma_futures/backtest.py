@@ -11,7 +11,8 @@ started with a cross: the bar before its first bar had a defined regime (runs th
 warm-up are never traded). A stop-out disarms the run (and a missed entry under execution stress).
 
 Entry decision at bar k's close (while flat): k is in an armed run whose side the direction allows
-(long: +1 only; both: +1 and -1), ADX(14)[k] >= min_adx (if on), and
+(long: +1 only; short: -1 only; both: +1 and -1), ADX(14)[k] >= min_adx (if on),
+|fast_k - slow_k| >= min_sep_atr x ATR(14)[k] (v2 separation filter, if on), and
     session mode   : k is not within 30 minutes of the session's last close, unless k IS the
                      session's last bar (that decision fills at the next session's first open);
     overnight mode : any bar.
@@ -162,11 +163,13 @@ class MAParams:
     stop_atr: float | None     # None = no stop
     min_adx: float | None      # None = no ADX filter
     last_entry_cutoff: int = LAST_ENTRY_CUTOFF_MINUTES
+    min_sep_atr: float | None = None   # v2: |fast - slow| >= min_sep_atr x ATR(14) at the decision bar
 
     @classmethod
     def from_config(cls, cfg) -> "MAParams":
         return cls(cfg.symbol, cfg.timeframe, cfg.ma_type, int(cfg.fast_length), int(cfg.slow_length),
-                   cfg.direction, cfg.hold, cfg.stop_atr_value, cfg.min_adx_value)
+                   cfg.direction, cfg.hold, cfg.stop_atr_value, cfg.min_adx_value,
+                   min_sep_atr=getattr(cfg, "min_sep_value", None))
 
 
 def as_params(cfg) -> MAParams:
@@ -198,7 +201,7 @@ class SimResult:
 
 def candidates(data: MAData, p: MAParams) -> tuple[np.ndarray, dict]:
     """Bars that may be an entry decision (armed run, side allowed, filters, timing)."""
-    if p.direction not in ("long", "both"):
+    if p.direction not in ("long", "short", "both"):
         raise ValueError(f"Unknown direction {p.direction!r}")
     if p.hold not in ("session", "overnight"):
         raise ValueError(f"Unknown hold {p.hold!r}")
@@ -206,7 +209,12 @@ def candidates(data: MAData, p: MAParams) -> tuple[np.ndarray, dict]:
         raise ValueError("fast_length must be < slow_length")
     rg = data.regime(p.ma_type, p.fast_length, p.slow_length)
     r = rg["r"]
-    ok = rg["armed"] & ((r == 1) if p.direction == "long" else ((r == 1) | (r == -1)))
+    side_ok = {"long": r == 1, "short": r == -1, "both": (r == 1) | (r == -1)}[p.direction]
+    ok = rg["armed"] & side_ok
+    if p.min_sep_atr is not None:
+        with np.errstate(invalid="ignore"):
+            gap = np.abs(data.ma(p.ma_type, p.fast_length) - data.ma(p.ma_type, p.slow_length))
+            ok &= gap >= p.min_sep_atr * data.atr(ATR_PERIOD)  # NaN -> False
     if p.min_adx is not None:
         with np.errstate(invalid="ignore"):
             ok &= data.adx(ADX_PERIOD) >= p.min_adx  # NaN -> False

@@ -1,0 +1,76 @@
+{
+  "curves": {
+    "15min|both|session": [
+      {
+        "actual_exposure": 0.14999417532278422,
+        "exposure_pct": 15,
+        "frac_profitable": 0.4,
+        "mean_return": -0.007449149999989528,
+        "mean_sharpe": -0.12486680322557614,
+        "mean_trades": 138.43,
+        "median_return": -0.009829999999989347,
+        "median_sharpe": -0.1307140183981273,
+        "p10_return": -0.06124999999999022,
+        "p10_sharpe": -0.9967715730689695,
+        "p90_return": 0.04912550000001157,
+        "p90_sharpe": 0.7902449649589987
+      }
+    ]
+  },
+  "data_access": {
+    "actual_last_session": "2024-12-31",
+    "command": "random_benchmark",
+    "experiment_id": "ma_gc_v2",
+    "first_session": "2018-01-02",
+    "manifest_sha256": null,
+    "n_partitions": 84,
+    "partition_fingerprint": "d1521e50d96f11c6",
+    "phase": "validation",
+    "phase_end": "2024-12-31",
+    "rows": 2441309,
+    "symbol": "GC"
+  },
+  "experiment_id": "ma_gc_v2",
+  "finalists": [
+    {
+      "config_id": "cfg_2bc5823095602f7f7238",
+      "dev_order": 1,
+      "direction": "both",
+      "exposure": 0.14513154062712358,
+      "exposure_level": 15,
+      "group": "15min|both|session",
+      "hold": "session",
+      "luck_pct_return": 0.85,
+      "luck_pct_sharpe": 0.89,
+      "net_return": 0.04221569326301933,
+      "sharpe": 0.758684504109375,
+      "status": "pass",
+      "timeframe": "15min"
+    }
+  ],
+  "group_levels": {
+    "15min|both|session": [
+      15
+    ]
+  },
+  "groups": {
+    "15min|both|session": {
+      "direction": "both",
+      "hold": "session",
+      "mean_trade_bars": 11.074074074074074,
+      "median_trade_bars": 11.0,
+      "n_pool_trades": 135,
+      "p_long": 0.45185185185185184,
+      "timeframe": "15min"
+    }
+  },
+  "levels": [
+    15
+  ],
+  "method": "Per bar size, direction setting and hold: random trades at random times, never overlapping, covering the target share of the validation window's bars; session-mode groups keep every trade inside one session (closed by its last bar), overnight groups let trades span sessions. Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "n_sims": 100,
+  "window": [
+    "2023-01-01",
+    "2024-12-31"
+  ]
+}

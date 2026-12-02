@@ -44,7 +44,7 @@ from src.strategies.ma_futures.backtest import MAData, simulate_ma
 from src.utils.serialization import atomic_write_json
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-TF_ORDER = ["5min", "15min"]
+TF_ORDER = ["5min", "15min", "1h"]
 DIR_ORDER = ["long", "short", "both"]
 HOLD_ORDER = ["session", "overnight"]
 app = typer.Typer(add_completion=False)

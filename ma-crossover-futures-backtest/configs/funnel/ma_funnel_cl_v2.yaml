@@ -1,0 +1,132 @@
+# CL futures (NYMEX WTI crude oil) moving-average crossover, v2, 5m + 15m + 1h bars: run ma_cl_v2
+# (ma_futures_v2, 2,916 configs; day session 09:00-14:30 ET).
+#
+# Specified 2026-12-01 by the user: "Based on the results we understand from es and nq, can we make a 3000 strategies
+# ablation grid, and test it on gold, oil, and a forex pair. Remember that the strategies that worked on nq aren't
+# guaranteed to work on other markets, so make sure to test a wide range of values and features."
+# The grid is NOT narrowed to the NQ optimum (EMA 13/144). What v1 taught shaped the axes instead (see
+# src/strategies/ma_futures/config.py, v2 block): short-only added (no equity drift here), lengths spread wider
+# (fast 3/8/21, slow 34/144/610) and 1h bars added, and a new MA-separation filter (|fast - slow| >= 0.5 ATR)
+# next to ADX >= 25. Gates, data splits and costs are identical to the ES/NQ v1 funnels. No holdout reads.
+#
+# Thresholds are fixed for the duration of a run and are hashed into every run's outputs. They are NEVER
+# adjusted to hit a survivor count; zero survivors is a valid outcome.
+
+version: 1
+strategy: ma_futures_v2
+symbol: CL
+seed: 2026120102
+
+data:
+  clean_root: data/clean
+  development: {start: 2018-01-01, end: 2022-12-31}
+  validation:  {start: 2023-01-01, end: 2024-12-31}
+  # end: null -> the actual available endpoint, recorded at access time.
+  holdout:     {start: 2025-01-01, end: null}
+  timeframes: ["5min", "15min", "1h"]
+
+data_history:
+  validation_previously_used_for_selection: true
+  validation_note: >-
+    No MA crossover has been scored on CL futures. CL 2023-2024 gated other families (Donchian v2, mean reversion, squeeze and more), and the researcher has read those results; the ES/NQ MA v1 results (which covered 2023-2024 and the 2025+ holdout) shaped this grid. Treated as used for selection.
+  holdout_previously_inspected: false   # not for this line; see the note
+  holdout_note: >-
+    No MA crossover metrics have been computed on CL futures 2025+. The ES/NQ MA holdout was read on 2026-11-30, and other families were scored on CL 2025+, so the researcher has seen how that period treated trend following.
+metrics:
+  return_frequency: daily          # mark-to-market equity at each session close
+  periods_per_year: 252            # Sharpe = mean/std(daily) * sqrt(252)
+  risk_free_rate_annual: 0.0
+  cash_treatment: >-
+    Idle cash earns 0% and the Sharpe excess return is measured against a 0%
+    risk-free rate, so the two assumptions are consistent.
+  drawdown_basis: daily session-close mark-to-market (understates intraday DD)
+
+execution:
+  baseline: configs/execution/futures.yaml   # $2.50/contract/side + 1 tick/side slippage, unlevered whole contracts
+
+integrity:            # stage 1
+  truncation_check_sample: 40
+  truncation_points: 3
+
+trade_count:          # stage 2 -- hard gate
+  min_completed_trades: 100
+  min_trades_per_year: 10
+  min_years_meeting_floor: 4
+
+performance:          # stage 3 -- hard gate
+  min_net_return: 0.0               # strictly greater than
+  min_sharpe: 0.75                  # annualized, daily MTM returns incl. flat days
+  max_drawdown: -0.30
+  max_drawdown_source: src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct
+
+parameter_stability:  # stage 4 -- hard gate
+  mode: local_perturbation          # gate on `local` moves below; grid neighbors are diagnostic only
+  local:
+    int_rel: 0.20                   # fast / slow MA length: x0.8 / x1.2, rounded, >= 1 bar away (fast < slow kept)
+    stop_atr_abs: 0.5               # numeric ATR stop -/+ 0.5 ("none" has no numeric move)
+    adx_abs: 5.0                    # ADX threshold -/+ 5 ("off" has no numeric move)
+    sep_atr_abs: 0.25               # MA separation filter -/+ 0.25 ATR ("off" has no numeric move)
+  neighbor_mode: single_axis        # grid-neighbor diagnostic
+  min_frac_profitable: 0.70         # of the local moves, share with dev net return > 0
+  min_median_sharpe: 0.50           # median dev Sharpe of the local moves
+  prescreen:                        # big grids: fixed before the run, like every gate
+    max_configs: 3000               # if more than this many pass stage 3, cluster them first (stage-6 rules)
+    per_cluster: 3                  # and send only the best 3 per cluster by dev Sharpe into stage 4
+  perturbation:                     # diagnostic only, never a gate
+    n_per_config: 20
+    integer_rel_step: 0.15          # fast / slow MA length
+    float_rel_step: 0.10            # ATR stop, ADX threshold (relative)
+
+time_stability:       # stage 5 -- light hard gate + diagnostics
+  min_profitable_years: 3
+  top_trades_k: 5
+  top_trades_frac: 0.05
+
+dedup:                # stage 6
+  corr_threshold: 0.80
+  return_basis: monthly
+  linkage: complete
+  reps_per_cluster: 2               # best 2 per cluster; a single-member cluster keeps its 1
+
+execution_stress:     # stage 7
+  gate_cost_multiplier: 1.5         # hard gate: positive dev net return
+  diagnostic_cost_multipliers: [2.0]
+  entry_delay_bars: 1
+  missed_entry_frac: 0.10
+  missed_entry_sims: 100
+  breakeven_max_multiplier: 25.0
+
+validation:           # stage 8 -- hard gate (frozen representatives only)
+  min_net_return: 0.0
+  min_sharpe: 0.30
+  max_drawdown: -0.30
+  min_completed_trades: 40          # project default from 2026-10-22
+
+confidence:           # stage 9 -- diagnostics only
+  dsr_threshold: 0.95
+  dsr_calibration_verified: false
+  effective_trials_method: li_ji
+  serial_dependence: lag1_effective_n
+  transfer_symbol: GC                # unchanged rules, development period only
+
+holdout:              # stage 10 -- explicit `final-test` command only
+  acceptance:
+    min_net_return: 0.0
+    min_sharpe: 0.0
+    max_drawdown: -0.30
+    min_completed_trades: null
+
+# Earlier, related searches. These count toward the DSR "known prior" sensitivity only.
+research_history:
+  - name: "ma_crossover (ma_v1 + ma_v2, SPY/QQQ)"
+    n_configs: 308832
+    note: "Closest prior search: long-only overnight MA crossover on SPY/QQQ 5m/15m/1h, 2018-2024 (holdout SPY already seen through the Donchian ablation). This grid deliberately does not narrow to its optimum."
+  - name: "ma_futures_v1 (ES/NQ)"
+    n_configs: 10368
+    note: "Same strategy on ES and NQ, 2026-11-30; its lessons (drift, short side, slower pairs, stops) shaped this grid."
+  - name: "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)"
+    n_configs: 59904
+    note: "Trend-following breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+  - name: "noise_band (ES/NQ, v1-v4)"
+    n_configs: 46224
+    note: "Intraday momentum cousin; results seen."
