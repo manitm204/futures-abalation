@@ -1,0 +1,91 @@
+{
+ "experiment_id": "th_nq_v2",
+ "symbol": "NQ",
+ "created_at": "2026-12-02T16:49:16+00:00",
+ "request": "User 2026-12-02: pick the 2 best v2 configs holistically (neighbours, luck test, Sharpe, what the wider values showed) and test them on the holdout, with a dashboard tab.",
+ "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+ "rule": "Pool = the 292 validation passers; floors = beats >= 90% of random entries on validation and every stage-4 local move profitable on dev (247 left); score = mean percentile rank of dev_sr, val_sr, val_pf, val_luck, loc_med, loc_min, nb, be, es, dsr, worst_yr; picks = best 2 by score from different stage-6 duplicate groups.",
+ "acceptance": {
+  "applies_to": "each pick alone, holdout 2025-01-01..last session",
+  "min_sharpe": 0.3,
+  "min_profit_factor": 1.1,
+  "max_drawdown": -0.3,
+  "net_return_positive_at_cost_multiplier": 1.5,
+  "note": "Same rule as the MA YM/RTY picks (2026-12-01), fixed before the holdout read."
+ },
+ "selection_manifest_sha256": "b0feac5eede308377a151c1d9f05e7d12d088d0fd586d570ce1aab5f8db2842f",
+ "config_sha256": "1140c3aad7a50071302e97d21153e3f859229c3031bd268d2db65e6e491ec65c",
+ "prior_nq_holdout_accesses_all_families": 0,
+ "picks": [
+  {
+   "rank": 1,
+   "dev_order": 17,
+   "group": 7,
+   "config_id": "cfg_03779a5b1a9ebdaef7a9",
+   "params": {
+    "ce_mult": 5.0,
+    "dn_exit": "mid",
+    "dn_length": 80,
+    "dn_trend": "on",
+    "legs": "both",
+    "rsi_filter": "tl",
+    "sat_pivot": 5,
+    "stop": "1.5",
+    "symbol": "NQ",
+    "timeframe": "5min",
+    "tw_cutoff": 60,
+    "tw_direction": "both"
+   },
+   "score": 0.8950480413895048,
+   "evidence": {
+    "dev_sr": 1.880208443915424,
+    "val_sr": 1.8127987916125003,
+    "val_pf": 1.3355767466209256,
+    "val_luck": 0.99,
+    "val_ret": 0.2731341505019593,
+    "loc_med": 1.839914393312736,
+    "loc_min": 1.6024418436225585,
+    "nb": 1.8110805461918902,
+    "be": 8.460027926420198,
+    "es": 1.0140135583903847,
+    "dsr": 0.9750837724869638,
+    "worst_yr": 0.06939149813753209
+   }
+  },
+  {
+   "rank": 2,
+   "dev_order": 3,
+   "group": 99,
+   "config_id": "cfg_3fc5e9220e0e3a3d2afd",
+   "params": {
+    "ce_mult": 2.0,
+    "dn_exit": "mid",
+    "dn_length": 80,
+    "dn_trend": "on",
+    "legs": "both",
+    "rsi_filter": "tl",
+    "sat_pivot": 5,
+    "stop": "1.5",
+    "symbol": "NQ",
+    "timeframe": "5min",
+    "tw_cutoff": 120,
+    "tw_direction": "both"
+   },
+   "score": 0.8906134515890614,
+   "evidence": {
+    "dev_sr": 1.9358618901594318,
+    "val_sr": 1.7501922860814652,
+    "val_pf": 1.3020956238577754,
+    "val_luck": 1.0,
+    "val_ret": 0.2657076243918093,
+    "loc_med": 1.9087313356563094,
+    "loc_min": 1.6185077093589664,
+    "nb": 1.7974958125242646,
+    "be": 7.453333501379765,
+    "es": 0.7916124142937045,
+    "dsr": 0.9803469790691071,
+    "worst_yr": 0.08660410881130809
+   }
+  }
+ ]
+}

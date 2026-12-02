@@ -1,0 +1,91 @@
+{
+ "experiment_id": "th_ym_v2",
+ "symbol": "YM",
+ "created_at": "2026-12-02T17:54:59+00:00",
+ "request": "User 2026-12-02: find the 2 best YM strategies with a holistic review (ablation, neighbours, profit factor, Sharpe, luck) and test them on the holdout.",
+ "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+ "rule": "Same rule as the NQ v2 picks. Pool = the 36 validation passers; floors = beats >= 90% of random entries on validation and every stage-4 local move profitable on dev (9 left); score = mean percentile rank of dev_sr, val_sr, val_pf, val_luck, loc_med, loc_min, nb, be, es, dsr, worst_yr; picks = best 2 by score from different stage-6 duplicate groups. Both picks also match what the YM ablation favoured on validation (1.5 ATR stop, Donchian 50, pivot 5, 60/120-min window).",
+ "acceptance": {
+  "applies_to": "each pick alone, holdout 2025-01-01..last session",
+  "min_sharpe": 0.3,
+  "min_profit_factor": 1.1,
+  "max_drawdown": -0.3,
+  "net_return_positive_at_cost_multiplier": 1.5,
+  "note": "Same rule as the NQ v2 and MA YM/RTY picks, fixed before the holdout read."
+ },
+ "selection_manifest_sha256": "a4c4a362c4a34cca38a0177e1dd075768d70738f39c7e7a8cb45355da72f4bb5",
+ "config_sha256": "a9e19a17d489e1d59675ce02a62ece96d0128e6ff0e1170eff4a3bad4497d5c3",
+ "prior_ym_holdout_accesses_all_families": 0,
+ "picks": [
+  {
+   "rank": 1,
+   "dev_order": 9,
+   "group": 11,
+   "config_id": "cfg_2b6ecd05ad9202750dd3",
+   "params": {
+    "ce_mult": 5.0,
+    "dn_exit": "mid",
+    "dn_length": 50,
+    "dn_trend": "on",
+    "legs": "both",
+    "rsi_filter": "tl",
+    "sat_pivot": 5,
+    "stop": "1.5",
+    "symbol": "YM",
+    "timeframe": "5min",
+    "tw_cutoff": 60,
+    "tw_direction": "both"
+   },
+   "score": 0.8522727272727273,
+   "evidence": {
+    "dev_sr": 1.1934466064948779,
+    "val_sr": 0.7639383084904559,
+    "val_pf": 1.1392588595759208,
+    "val_luck": 0.93,
+    "val_ret": 0.06259294982367103,
+    "loc_med": 1.1530138640534147,
+    "loc_min": 0.7915184832714933,
+    "nb": 1.0440121766663772,
+    "be": 3.499192575926323,
+    "es": 0.8506712874913273,
+    "dsr": 0.6090724243373076,
+    "worst_yr": -0.048871879078307146
+   }
+  },
+  {
+   "rank": 2,
+   "dev_order": 1,
+   "group": 9,
+   "config_id": "cfg_c2fca63a318da70bd451",
+   "params": {
+    "ce_mult": 5.0,
+    "dn_exit": "mid",
+    "dn_length": 50,
+    "dn_trend": "on",
+    "legs": "both",
+    "rsi_filter": "tl",
+    "sat_pivot": 5,
+    "stop": "1.5",
+    "symbol": "YM",
+    "timeframe": "5min",
+    "tw_cutoff": 120,
+    "tw_direction": "both"
+   },
+   "score": 0.6931818181818182,
+   "evidence": {
+    "dev_sr": 1.30649698043639,
+    "val_sr": 0.5089516300239602,
+    "val_pf": 1.0860891170989568,
+    "val_luck": 0.91,
+    "val_ret": 0.04277803661829971,
+    "loc_med": 1.2647134818460177,
+    "loc_min": 0.9471211423522722,
+    "nb": 1.1768355733781801,
+    "be": 3.731820242124796,
+    "es": 0.8437522272748347,
+    "dsr": 0.7112845847944813,
+    "worst_yr": -0.028146961574437857
+   }
+  }
+ ]
+}
