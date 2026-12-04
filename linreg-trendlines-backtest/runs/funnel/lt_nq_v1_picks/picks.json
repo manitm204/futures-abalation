@@ -1,0 +1,90 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge and MA picks, fixed before the holdout read."
+  },
+  "config_sha256": "30de6132a407f2a6ab985f0e5f7c47567d3f70fecb21ff8e6b79f01ad79aa1e6",
+  "created_at": "2026-12-03T03:47:20+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "lt_nq_v1",
+  "picks": [
+    {
+      "config_id": "cfg_2745f8fde2bc45beb578",
+      "dev_order": 41,
+      "evidence": {
+        "be": 10.362640748244699,
+        "dev_sr": 1.4600735517476762,
+        "dsr": 0.8093616263248993,
+        "loc_med": 1.3518778011967192,
+        "loc_min": 1.0493619090381856,
+        "nb": 1.334291788047079,
+        "val_dd": -0.02029478748100455,
+        "val_luck": 0.97,
+        "val_n": 243,
+        "val_pf": 1.5166795871792067,
+        "val_ret": 0.15853104070661783,
+        "val_sr": 1.6827168082585284,
+        "worst_yr": 0.04493883987457892,
+        "xfer": 0.31371253275587907
+      },
+      "group": 111,
+      "params": {
+        "ce_mult": 4.0,
+        "dn_filter": "on",
+        "lr_band": 3.0,
+        "lr_length": 200,
+        "setups": "both",
+        "stop": "1.5",
+        "symbol": "NQ",
+        "timeframe": "5min",
+        "tl_set": "primary",
+        "vwap_filter": "off"
+      },
+      "rank": 1,
+      "score": 0.8102836879432624
+    },
+    {
+      "config_id": "cfg_dc8cea50226749c005df",
+      "dev_order": 93,
+      "evidence": {
+        "be": 12.094778043232308,
+        "dev_sr": 1.2686529551450667,
+        "dsr": 0.650059500900106,
+        "loc_med": 1.2043119591003588,
+        "loc_min": 0.7806350870008895,
+        "nb": 1.079155796140108,
+        "val_dd": -0.022052272585949773,
+        "val_luck": 0.95,
+        "val_n": 143,
+        "val_pf": 1.7183425402165757,
+        "val_ret": 0.1389397971519033,
+        "val_sr": 1.702572436501538,
+        "worst_yr": 0.023888686591182262,
+        "xfer": 0.6043976343449162
+      },
+      "group": 22,
+      "params": {
+        "ce_mult": 2.0,
+        "dn_filter": "on",
+        "lr_band": 1.0,
+        "lr_length": 200,
+        "setups": "linreg",
+        "stop": "3.0",
+        "symbol": "NQ",
+        "timeframe": "15min",
+        "tl_set": "both",
+        "vwap_filter": "on"
+      },
+      "rank": 2,
+      "score": 0.726950354609929
+    }
+  ],
+  "request": "User 2026-12-03: pick the best 4 strategies with a holistic review (2 from ES, 2 from NQ) and test them on the holdout; neighbors, own Sharpe, profit factor, beats luck and other factors.",
+  "rule": "Pool = the 274 validation passers; floors = beats >= 90% of random entries on validation and every stage-4 local move profitable on dev (48 left); score = mean percentile rank of dev_sr, val_sr, val_pf, val_luck, loc_med, loc_min, nb, be, xfer, dsr, worst_yr, val_n (xfer = transfer Sharpe on ES, dev period); picks = best 2 by score from different stage-6 duplicate groups. Tie-break (applied 2026-12-03 before any holdout read): #23 and #93 tied exactly for second (score 0.7270); the script's default (lower dev order) would take #23, but #23's dev daily returns correlate 0.71 with pick 1 (#41) and #93's 0.46, so #93 was taken as the less redundant second pick.",
+  "selection_manifest_sha256": "9f5c1e81a648d5ca8b2cc3db54fad3388c816a66d51deab7a3d8e3ec4ce434b5",
+  "symbol": "NQ"
+}

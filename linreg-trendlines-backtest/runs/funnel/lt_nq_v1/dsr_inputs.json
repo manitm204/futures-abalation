@@ -1,0 +1,44 @@
+{
+  "calibration_verified": false,
+  "effective_trials": {
+    "li_ji": 234.0000000000011,
+    "n_components_95": 67,
+    "n_series": 2808,
+    "participation_ratio": 4.496034015015827,
+    "rank_bound_T": 1259
+  },
+  "n_configs_with_defined_sharpe": 2808,
+  "primary_method": "li_ji",
+  "research_history": [
+    {
+      "n_configs": 8640,
+      "name": "trendline hedge (NQ v1/v2, ES/YM/GC/CL/6E v2)",
+      "note": "Trendline cousin sharing the Chandelier exit and zard96's Donchian trendline; results seen (ES and NQ picks passed holdout, YM failed)."
+    },
+    {
+      "n_configs": 59904,
+      "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+      "note": "Channel-breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+    },
+    {
+      "n_configs": 29484,
+      "name": "ma crossover futures (ES/NQ v1, YM/RTY v1, GC/CL/6E v2)",
+      "note": "Trend-following cousin; results seen (all holdout picks failed)."
+    }
+  ],
+  "serial_dependence": "lag1_effective_n",
+  "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+  "trial_count_options": {
+    "li_ji": 234.0000000000011,
+    "participation_ratio": 4.496034015015827,
+    "raw": 2808.0,
+    "raw_plus_known_prior": 100836.0
+  },
+  "unresolved": [
+    "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+    "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+    "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+    "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+  ],
+  "variance_of_trial_sharpes_per_period": 0.0006153653690813794
+}

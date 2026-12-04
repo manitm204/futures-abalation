@@ -1,0 +1,42 @@
+{
+  "audit_notes": [
+    "Indicators run on ALL-HOURS bars of the entry size (CME Globex, anchored at 18:00 NY, as TradingView draws them); the 15m Donchian-trendline filter runs on all-hours 15m bars built from the entry bars, and its value is used only once its bar has closed (nominal close <= the entry bar's close). A bar is a day-session bar only if every minute in it is.",
+    "Linreg entry: the close crosses above the upper band (lr_band standard deviations) of ParkF's lr_length-bar regression channel, rebuilt at every bar close from the last lr_length closes (the script draws it on the last bar only, so this is its live behaviour).",
+    "Trendline entry: the close crosses above a falling line through two consecutive pivot highs of ParkF's primary (25-bar) or secondary (10-bar) trendlines (pivot source: high if close > open[1], else low), drawn when the second pivot is confirmed and live until its segment ends (50 / 25 bars of the confirmation bar's spacing after the pivot), log-price interpolation in time.",
+    "Filters: the decision bar closes above the session VWAP (hlc3, from 18:00 NY) and the last closed 15m bar's Donchian-trendline signal (zard96, length 60) is a long entry not yet followed by its exit. Fill window from the session open until 30 minutes before the close. Long only.",
+    "Decision at bar k's close while flat, fill at bar k+1's open (a day-session bar of the same session) with market slippage. Flat only at a bar close: an exit signal at bar j fills at j+1's open and the next decision can be j+1; after a stop at bar s the next decision can be s.",
+    "Exit: the close falls below the Chandelier long stop of the previous bar (highest close of 22 bars - ce_mult x ATR(22), everget), at the next open; optional stop = fill-bar open - k x ATR(14) at the decision bar, live intrabar, fills at the worse of open and stop; everything is closed at the session's last day-session bar close.",
+    "Long only: P&L = (exit fill - entry fill) x quantity - commissions; sizing is the mean-reversion funnel's (as many whole contracts as equity covers at full contract value, unlevered, compounding).",
+    "Every config's trades are re-derived by an independent bar-by-bar reference loop (src/experiments/lt_integrity.py) and must match exactly; the indicator ports are checked against literal Pine-loop translations by unit tests and the look-ahead truncation test.",
+    "Sharpe: daily session-close mark-to-market returns over every trading day (flat days = 0), sqrt(252) annualization, rf = 0, idle cash earns 0."
+  ],
+  "checks_per_config": [
+    "trades_differ_from_reference",
+    "entry_without_signal",
+    "label_not_per_rule",
+    "setup_not_allowed",
+    "direction_not_allowed",
+    "entry_not_next_bar",
+    "entry_outside_window",
+    "entry_fill_better_than_market",
+    "stop_not_per_rule",
+    "stop_exit_without_touch",
+    "stop_fill_better_than_rule",
+    "signal_exit_not_per_rule",
+    "eod_exit_not_at_session_close",
+    "exit_fill_better_than_market",
+    "exit_before_entry",
+    "position_held_overnight",
+    "overlapping_positions",
+    "position_exceeds_equity",
+    "forced_close_not_final_trade",
+    "commission_below_minimum"
+  ],
+  "cut_fractions": [
+    0.3,
+    0.6000000000000001,
+    0.9
+  ],
+  "failures": {},
+  "truncation_sample": 40
+}

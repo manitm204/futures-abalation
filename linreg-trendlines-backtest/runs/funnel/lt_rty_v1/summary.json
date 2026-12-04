@@ -1,0 +1,421 @@
+{
+  "data_access": {
+    "actual_last_session": "2022-12-30",
+    "command": "develop",
+    "experiment_id": "lt_rty_v1",
+    "first_session": "2018-01-02",
+    "manifest_sha256": null,
+    "n_partitions": 60,
+    "partition_fingerprint": "3a742f2c8e9ad631",
+    "phase": "development",
+    "phase_end": "2022-12-31",
+    "rows": 1658680,
+    "symbol": "RTY"
+  },
+  "data_history": {
+    "holdout_note": "No Linreg & Trendlines metrics have been computed on RTY futures 2025+. The ES, NQ and YM Linreg & Trendlines holdouts were read on 2026-12-03, and other families were scored on RTY 2025+, so the researcher has seen how that period treated intraday trend following.",
+    "holdout_previously_inspected": false,
+    "validation_note": "No Linreg & Trendlines config has been scored on RTY futures. RTY 2023-2024 gated other families (MA crossover v1, Donchian v2, mean reversion, squeeze, month end and more), and the researcher has read those results; the GC/NQ/ES/6E/CL/YM Linreg & Trendlines results (incl. the ES, NQ and YM 2025+ holdout) were read before this run. Treated as used for selection.",
+    "validation_previously_used_for_selection": true
+  },
+  "dsr": {
+    "calibration_verified": false,
+    "effective_trials": {
+      "li_ji": 239.00000000000037,
+      "n_components_95": 72,
+      "n_series": 2808,
+      "participation_ratio": 5.240727397317928,
+      "rank_bound_T": 1259
+    },
+    "n_configs_with_defined_sharpe": 2808,
+    "primary_method": "li_ji",
+    "research_history": [
+      {
+        "n_configs": 8640,
+        "name": "trendline hedge (NQ v1/v2, ES/YM/GC/CL/6E v2)",
+        "note": "Trendline cousin sharing the Chandelier exit and zard96's Donchian trendline; results seen (ES and NQ picks passed holdout, YM failed)."
+      },
+      {
+        "n_configs": 59904,
+        "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+        "note": "Channel-breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+      },
+      {
+        "n_configs": 29484,
+        "name": "ma crossover futures (ES/NQ v1, YM/RTY v1, GC/CL/6E v2)",
+        "note": "Trend-following cousin; results seen (all holdout picks failed)."
+      },
+      {
+        "n_configs": 16848,
+        "name": "linreg & trendlines (GC/NQ/ES/6E/CL/YM v1)",
+        "note": "This exact grid on other markets; results seen (GC/6E/CL 0; NQ/ES many, YM 3 validation passers; ES #16, NQ #93 and YM #6 passed holdout, ES #1 and NQ #41 failed)."
+      }
+    ],
+    "serial_dependence": "lag1_effective_n",
+    "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+    "trial_count_options": {
+      "li_ji": 239.00000000000037,
+      "participation_ratio": 5.240727397317928,
+      "raw": 2808.0,
+      "raw_plus_known_prior": 117684.0
+    },
+    "unresolved": [
+      "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+      "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+      "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+      "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+    ],
+    "variance_of_trial_sharpes_per_period": 0.00044961546011159
+  },
+  "elapsed_s": 43.6,
+  "experiment_id": "lt_rty_v1",
+  "frozen_manifest_sha256": "ee1d4a0568541290ecde4142e75b96c68bfae4f51fbd70e1efdfc28f767ec6eb",
+  "instrument_type": "futures",
+  "integrity": {
+    "checks_per_config": [
+      "trades_differ_from_reference",
+      "entry_without_signal",
+      "label_not_per_rule",
+      "setup_not_allowed",
+      "direction_not_allowed",
+      "entry_not_next_bar",
+      "entry_outside_window",
+      "entry_fill_better_than_market",
+      "stop_not_per_rule",
+      "stop_exit_without_touch",
+      "stop_fill_better_than_rule",
+      "signal_exit_not_per_rule",
+      "eod_exit_not_at_session_close",
+      "exit_fill_better_than_market",
+      "exit_before_entry",
+      "position_held_overnight",
+      "overlapping_positions",
+      "position_exceeds_equity",
+      "forced_close_not_final_trade",
+      "commission_below_minimum"
+    ],
+    "cut_fractions": [
+      0.3,
+      0.6000000000000001,
+      0.9
+    ],
+    "failures": {},
+    "truncation_sample": 40
+  },
+  "mode": "development_only",
+  "n_configs": 2808,
+  "n_frozen_candidates": 0,
+  "provenance": {
+    "available_data_endpoint_per_manifest": {
+      "ES": "2026-10-16",
+      "RTY": "2026-10-16"
+    },
+    "config_path": "configs/funnel/lt_funnel_rty_v1.yaml",
+    "config_sha256": "ec1d1936334799229bad8b5c46cb795998eb1e3c6576f4ac25a89f565c9b0145",
+    "created_at": "2026-12-03T15:44:10.144726+00:00",
+    "data_manifests": {
+      "ES": {
+        "actual_coverage_end": "2026-10-16",
+        "actual_coverage_start": "2018-01-02",
+        "adjustment_status": "back_adjusted_difference",
+        "cleaning_version": "1.0.0",
+        "download_timestamp": "2026-10-19T17:34:44.225120+00:00",
+        "provider": "databento",
+        "row_count": 3099325,
+        "schema_version": "1.0.0"
+      },
+      "RTY": {
+        "actual_coverage_end": "2026-10-16",
+        "actual_coverage_start": "2018-01-02",
+        "adjustment_status": "back_adjusted_difference",
+        "cleaning_version": "1.0.0",
+        "download_timestamp": "2026-10-19T17:34:44.225120+00:00",
+        "provider": "databento",
+        "row_count": 2959762,
+        "schema_version": "1.0.0"
+      }
+    },
+    "git_commit": "b787b43e4447a34d0a2c290993c37e42faefef3d",
+    "git_diff_sha256": "7077d5e06d4feef89c3a3b6accae0f0412dfe5a2c86dbcb6d65e56840ff32da7",
+    "git_dirty": true,
+    "seed": 2026120216
+  },
+  "rejection_reason_counts": {
+    "s2:hard_reject:completed_trades": 21,
+    "s3:hard_reject:max_drawdown": 606,
+    "s3:hard_reject:net_return": 2553,
+    "s3:hard_reject:sharpe": 2787
+  },
+  "survivor_table": [
+    {
+      "evaluated": 2808,
+      "kind": "universe",
+      "passed": 2808,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 100.0,
+      "stage": "0 universe"
+    },
+    {
+      "evaluated": 2808,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 2808,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 100.0,
+      "stage": "1 backtest integrity",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 2808,
+      "hard_reject": 21,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 2787,
+      "pct_of_previous": 99.25213675213675,
+      "pct_of_universe": 99.25213675213675,
+      "stage": "2 trade count & coverage",
+      "with_warnings": 2802
+    },
+    {
+      "evaluated": 2787,
+      "hard_reject": 2787,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 0,
+      "pct_of_previous": 0.0,
+      "pct_of_universe": 0.0,
+      "stage": "3 performance & risk",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 0,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 0,
+      "pct_of_previous": null,
+      "pct_of_universe": 0.0,
+      "stage": "4 parameter stability",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 0,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 0,
+      "pct_of_previous": null,
+      "pct_of_universe": 0.0,
+      "stage": "5 time stability",
+      "with_warnings": 0
+    },
+    {
+      "deduplicated": 0,
+      "evaluated": 0,
+      "kind": "dedup",
+      "n_clusters": 0,
+      "note": "best 2 per cluster",
+      "passed": 0,
+      "pct_of_previous": null,
+      "pct_of_universe": 0.0,
+      "stage": "6 deduplication"
+    },
+    {
+      "evaluated": 0,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 0,
+      "pct_of_previous": null,
+      "pct_of_universe": 0.0,
+      "stage": "7 execution stress",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": null,
+      "kind": "hard_gate",
+      "note": "not run in `develop`; run the `validate` command on the frozen manifest",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "8 frozen validation"
+    },
+    {
+      "evaluated": 0,
+      "kind": "diagnostic_only",
+      "note": "diagnostic only: ",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "9 DSR / transfer"
+    },
+    {
+      "evaluated": null,
+      "kind": "explicit_command",
+      "note": "not run; `final-test` command only",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "10 final holdout"
+    }
+  ],
+  "symbol": "RTY",
+  "thresholds": {
+    "confidence": {
+      "dsr_calibration_verified": false,
+      "dsr_threshold": 0.95,
+      "effective_trials_method": "li_ji",
+      "serial_dependence": "lag1_effective_n",
+      "transfer_symbol": "ES"
+    },
+    "data": {
+      "clean_root": "data/clean",
+      "development": {
+        "end": "2022-12-31",
+        "start": "2018-01-01"
+      },
+      "holdout": {
+        "end": null,
+        "start": "2025-01-01"
+      },
+      "timeframes": [
+        "5min",
+        "15min"
+      ],
+      "validation": {
+        "end": "2024-12-31",
+        "start": "2023-01-01"
+      }
+    },
+    "data_history": {
+      "holdout_note": "No Linreg & Trendlines metrics have been computed on RTY futures 2025+. The ES, NQ and YM Linreg & Trendlines holdouts were read on 2026-12-03, and other families were scored on RTY 2025+, so the researcher has seen how that period treated intraday trend following.",
+      "holdout_previously_inspected": false,
+      "validation_note": "No Linreg & Trendlines config has been scored on RTY futures. RTY 2023-2024 gated other families (MA crossover v1, Donchian v2, mean reversion, squeeze, month end and more), and the researcher has read those results; the GC/NQ/ES/6E/CL/YM Linreg & Trendlines results (incl. the ES, NQ and YM 2025+ holdout) were read before this run. Treated as used for selection.",
+      "validation_previously_used_for_selection": true
+    },
+    "dedup": {
+      "corr_threshold": 0.8,
+      "linkage": "complete",
+      "reps_per_cluster": 2,
+      "return_basis": "monthly"
+    },
+    "execution": {
+      "baseline": "configs/execution/futures.yaml"
+    },
+    "execution_stress": {
+      "breakeven_max_multiplier": 25.0,
+      "diagnostic_cost_multipliers": [
+        2.0
+      ],
+      "entry_delay_bars": 1,
+      "gate_cost_multiplier": 1.5,
+      "missed_entry_frac": 0.1,
+      "missed_entry_sims": 100
+    },
+    "holdout": {
+      "acceptance": {
+        "max_drawdown": -0.3,
+        "min_completed_trades": null,
+        "min_net_return": 0.0,
+        "min_sharpe": 0.0
+      }
+    },
+    "integrity": {
+      "truncation_check_sample": 40,
+      "truncation_points": 3
+    },
+    "metrics": {
+      "cash_treatment": "Idle cash earns 0% and the Sharpe excess return is measured against a 0% risk-free rate, so the two assumptions are consistent.",
+      "drawdown_basis": "daily session-close mark-to-market (understates intraday DD)",
+      "periods_per_year": 252,
+      "return_frequency": "daily",
+      "risk_free_rate_annual": 0.0
+    },
+    "parameter_stability": {
+      "local": {
+        "adx_abs": null,
+        "band_mult_abs": null,
+        "buffer_atr_abs": null,
+        "ce_mult_abs": 0.5,
+        "cutoff_abs": null,
+        "entry_z_abs": null,
+        "exit_z_abs": null,
+        "int_rel": 0.2,
+        "kc_mult_abs": null,
+        "lr_band_abs": 0.5,
+        "max_range_atr_abs": null,
+        "min_box_atr_abs": null,
+        "pivot_abs": null,
+        "sep_atr_abs": null,
+        "slope_rel": null,
+        "stop_atr_abs": 0.5,
+        "target_r_abs": null,
+        "vol_mult_abs": null
+      },
+      "min_frac_profitable": 0.7,
+      "min_median_sharpe": 0.5,
+      "mode": "local_perturbation",
+      "neighbor_mode": "single_axis",
+      "perturbation": {
+        "float_rel_step": 0.1,
+        "integer_rel_step": 0.15,
+        "n_per_config": 20,
+        "z_abs": null
+      },
+      "prescreen": {
+        "max_configs": 3000,
+        "per_cluster": 3
+      }
+    },
+    "performance": {
+      "max_drawdown": -0.3,
+      "max_drawdown_source": "src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct",
+      "min_net_return": 0.0,
+      "min_sharpe": 0.75
+    },
+    "research_history": [
+      {
+        "n_configs": 8640,
+        "name": "trendline hedge (NQ v1/v2, ES/YM/GC/CL/6E v2)",
+        "note": "Trendline cousin sharing the Chandelier exit and zard96's Donchian trendline; results seen (ES and NQ picks passed holdout, YM failed)."
+      },
+      {
+        "n_configs": 59904,
+        "name": "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)",
+        "note": "Channel-breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+      },
+      {
+        "n_configs": 29484,
+        "name": "ma crossover futures (ES/NQ v1, YM/RTY v1, GC/CL/6E v2)",
+        "note": "Trend-following cousin; results seen (all holdout picks failed)."
+      },
+      {
+        "n_configs": 16848,
+        "name": "linreg & trendlines (GC/NQ/ES/6E/CL/YM v1)",
+        "note": "This exact grid on other markets; results seen (GC/6E/CL 0; NQ/ES many, YM 3 validation passers; ES #16, NQ #93 and YM #6 passed holdout, ES #1 and NQ #41 failed)."
+      }
+    ],
+    "seed": 2026120216,
+    "strategy": "linreg_trendlines_v1",
+    "symbol": "RTY",
+    "time_stability": {
+      "min_profitable_years": 3,
+      "top_trades_frac": 0.05,
+      "top_trades_k": 5
+    },
+    "trade_count": {
+      "min_completed_trades": 100,
+      "min_trades_per_year": 10,
+      "min_years_meeting_floor": 4
+    },
+    "validation": {
+      "max_drawdown": -0.3,
+      "min_completed_trades": 40,
+      "min_net_return": 0.0,
+      "min_sharpe": 0.3
+    },
+    "version": 1
+  },
+  "transfer_symbol": "ES"
+}

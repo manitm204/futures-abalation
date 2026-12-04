@@ -1,0 +1,190 @@
+=== lt_gc_v1 develop 2026-12-03T01:59:06Z
+{"sample": 40, "event": "stage1_lookahead_ok", "level": "info", "timestamp": "2026-12-03T01:59:33.208029Z"}
+{"n": 2808, "elapsed_s": 92.2, "event": "prep_built", "level": "info", "timestamp": "2026-12-03T02:00:40.903228Z"}
+{"stage": "1 backtest integrity", "evaluated": 2808, "passed": 2808, "event": "stage_done", "level": "info", "timestamp": "2026-12-03T02:00:40.942672Z"}
+{"stage": "2 trade count & coverage", "evaluated": 2808, "passed": 2773, "event": "stage_done", "level": "info", "timestamp": "2026-12-03T02:00:40.971015Z"}
+{"stage": "3 performance & risk", "evaluated": 2773, "passed": 22, "event": "stage_done", "level": "info", "timestamp": "2026-12-03T02:00:40.987227Z"}
+{"step": "s4_local_moves", "total": 208, "saved": 0, "to_run": 208, "event": "checkpoint_resume", "level": "info", "timestamp": "2026-12-03T02:00:41.072983Z"}
+{"step": "s4_local_moves", "saved": 200, "of": 208, "event": "checkpoint_saved", "level": "info", "timestamp": "2026-12-03T02:00:55.486280Z"}
+{"reused_from_prep": 0, "backtested": 208, "event": "stage4_local_moves", "level": "info", "timestamp": "2026-12-03T02:00:55.487174Z"}
+{"stage": "4 parameter stability", "evaluated": 22, "passed": 22, "event": "stage_done", "level": "info", "timestamp": "2026-12-03T02:00:55.490899Z"}
+{"stage": "5 time stability", "evaluated": 22, "passed": 22, "event": "stage_done", "level": "info", "timestamp": "2026-12-03T02:00:55.491223Z"}
+{"step": "s6_intervals", "total": 22, "saved": 0, "to_run": 22, "event": "checkpoint_resume", "level": "info", "timestamp": "2026-12-03T02:00:55.495354Z"}
+{"step": "s6_intervals", "saved": 22, "of": 22, "event": "checkpoint_saved", "level": "info", "timestamp": "2026-12-03T02:01:03.226798Z"}
+{"step": "s6_perturbations", "total": 120, "saved": 0, "to_run": 120, "event": "checkpoint_resume", "level": "info", "timestamp": "2026-12-03T02:01:03.260154Z"}
+{"step": "s6_perturbations", "saved": 120, "of": 120, "event": "checkpoint_saved", "level": "info", "timestamp": "2026-12-03T02:01:28.688195Z"}
+{"step": "s7_execution_stress", "total": 678, "saved": 0, "to_run": 678, "event": "checkpoint_resume", "level": "info", "timestamp": "2026-12-03T02:01:28.706407Z"}
+{"step": "s7_execution_stress", "saved": 678, "of": 678, "event": "checkpoint_saved", "level": "info", "timestamp": "2026-12-03T02:01:37.018289Z"}
+{"stage": "7 execution stress", "evaluated": 6, "passed": 6, "event": "stage_done", "level": "info", "timestamp": "2026-12-03T02:01:37.021136Z"}
+{"step": "s9_transfer", "total": 6, "saved": 0, "to_run": 6, "event": "checkpoint_resume", "level": "info", "timestamp": "2026-12-03T02:01:39.885023Z"}
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/scripts/run_lt_funnel.py:566 in develop                                   │
+│                                                                              │
+│   563 │   qqq = conf.transfer_symbol                                         │
+│   564 │   if qqq and s7:                                                     │
+│   565 │   │   qframes, _ = _frames(fcfg, qqq, "development",                 │
+│       command="develop:transfer", experiment_id=experiment_id)               │
+│ ❱ 566 │   │   qres = run_ck("s9_transfer", [Job(f"{r['config_id']}|qqq",     │
+│       _params(r, qqq), dev.start, dev.end) for r in s7],                     │
+│   567 │   │   │   │   │     qframes)                                         │
+│   568 │   │   for r in s7:                                                   │
+│   569 │   │   │   m = qres[f"{r['config_id']}|qqq"]["metrics"]               │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/scripts/run_lt_funnel.py:274 in run_ck                                    │
+│                                                                              │
+│   271 │   ck = exp / "checkpoints"                                           │
+│   272 │                                                                      │
+│   273 │   def run_ck(name, jobs, fr=frames):                                 │
+│ ❱ 274 │   │   return run_jobs_checkpointed(jobs, fr, fcfg=fcfg,              │
+│       exec_config=ec, n_workers=n_workers, root=ck,                          │
+│   275 │   │   │   │   │   │   │   │   │    name=name, fingerprint=fp,        │
+│       resume=resume)                                                         │
+│   276 │                                                                      │
+│   277 │   # trading days = sessions with day-session bars (the all-hours     │
+│       frames also hold CME-only sessions)                                    │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/experiments/job_checkpoint.py:112 in run_jobs_checkpointed            │
+│                                                                              │
+│   109 │   │                                                                  │
+│   110 │   │   old = signal.signal(signal.SIGTERM, _term)                     │
+│   111 │   │   try:                                                           │
+│ ❱ 112 │   │   │   for j, r in zip(todo, _imap(todo, frames, fcfg=fcfg,       │
+│       exec_config=exec_config, n_workers=n_workers)):                        │
+│   113 │   │   │   │   pending[job_digest(j)] = {k: v for k, v in r.items()   │
+│       if k != "key"}                                                         │
+│   114 │   │   │   │   if time.time() - last >= SAVE_EVERY_S:                 │
+│   115 │   │   │   │   │   flush()                                            │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/experiments/job_checkpoint.py:66 in _imap                             │
+│                                                                              │
+│    63 │   │   for k, df in frames.items():                                   │
+│    64 │   │   │   fp._DATA[k] = fp.family_for(fcfg).data_cls(df)             │
+│    65 │   │   for j in jobs:                                                 │
+│ ❱  66 │   │   │   yield fp._job_worker(j)                                    │
+│    67 │   │   return                                                         │
+│    68 │   with tempfile.TemporaryDirectory() as td:                          │
+│    69 │   │   paths = {}                                                     │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/experiments/funnel_prep.py:182 in _job_worker                         │
+│                                                                              │
+│   179                                                                        │
+│   180                                                                        │
+│   181 def _job_worker(job: Job):                                             │
+│ ❱ 182 │   return run_job(job, _data_for(job.params.symbol,                   │
+│       job.params.timeframe),                                                 │
+│   183 │   │   │   │      fcfg=_CTX["fcfg"], exec_config=_CTX["exec"])        │
+│   184                                                                        │
+│   185                                                                        │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/experiments/funnel_prep.py:141 in run_job                             │
+│                                                                              │
+│   138 │   fam = family_for(fcfg)                                             │
+│   139 │   ec = scale_variable_costs(exec_config, job.cost_multiplier) if     │
+│       job.cost_multiplier != 1.0 else exec_config                            │
+│   140 │   eq0 = exec_config.starting_equity                                  │
+│ ❱ 141 │   sim = fam.simulate(data, job.params, exec_config=ec,               │
+│       starting_equity=eq0,                                                   │
+│   142 │   │   │   │   │   │      entry_delay_bars=job.entry_delay_bars,      │
+│   143 │   │   │   │   │   │      missed_entry_frac=job.missed_entry_frac,    │
+│       stress_seed=job.seed)                                                  │
+│   144 │   eq = daily_equity(sim, data, eq0)                                  │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/linreg_trendlines/backtest.py:220 in simulate_lt           │
+│                                                                              │
+│   217 │   bars late (still in the decision's fill session and before its     │
+│       last bar, else skipped);                                               │
+│   218 │   `missed_entry_frac` drops that fraction of entry decisions (the    │
+│       account stays flat)."""                                                │
+│   219 │   p = as_params(cfg)                                                 │
+│ ❱ 220 │   sig = signals(data, p)                                             │
+│   221 │   A = data.A                                                         │
+│   222 │   N = A.n                                                            │
+│   223 │   costs = CostModel.for_symbol(exec_config, p.symbol)                │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/linreg_trendlines/backtest.py:132 in signals               │
+│                                                                              │
+│   129 │   if key in lru:                                                     │
+│   130 │   │   lru[key] = lru.pop(key)                                        │
+│   131 │   │   return lru[key]                                                │
+│ ❱ 132 │   out = _build_signals(data, p)                                      │
+│   133 │   lru[key] = out                                                     │
+│   134 │   while len(lru) > SIGNAL_LRU:                                       │
+│   135 │   │   lru.pop(next(iter(lru)))                                       │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/linreg_trendlines/backtest.py:154 in _build_signals        │
+│                                                                              │
+│   151 │   │   tl = zeros.copy()                                              │
+│   152 │   │   for which in ("primary", "secondary"):                         │
+│   153 │   │   │   if p.tl_set in ("both", which):                            │
+│ ❱ 154 │   │   │   │   tl |= _tl_breaks(data, p, which)                       │
+│   155 │   else:                                                              │
+│   156 │   │   tl = zeros                                                     │
+│   157 │   go = lr | tl                                                       │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/linreg_trendlines/backtest.py:121 in _tl_breaks            │
+│                                                                              │
+│   118 │   │   lines = ind.parkf_falling_lines(A.o, A.h, A.l, A.c, data.t_ms, │
+│       length=length, ext_mult=ext,                                           │
+│   119 │   │   │   │   │   │   │   │   │   │   log_chart=p.log_chart,         │
+│       tie=p.pivot_tie)                                                       │
+│   120 │   │   return ind.trendline_breaks(A.c, data.t_ms, lines,             │
+│       log_chart=p.log_chart)                                                 │
+│ ❱ 121 │   return data.cached(("tl", length, ext, p.log_chart, p.pivot_tie),  │
+│       _run)                                                                  │
+│   122                                                                        │
+│   123                                                                        │
+│   124 def signals(data: LTData, p: LTParams) -> Signals:                     │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/trendline_hedge/backtest.py:193 in cached                  │
+│                                                                              │
+│   190 │   │   if key in c:                                                   │
+│   191 │   │   │   c[key] = c.pop(key)          # mark as most recent         │
+│   192 │   │   │   return c[key]                                              │
+│ ❱ 193 │   │   v = c[key] = fn()                                              │
+│   194 │   │   while len(c) > INDICATOR_LRU:                                  │
+│   195 │   │   │   del c[next(iter(c))]                                       │
+│   196 │   │   return v                                                       │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/linreg_trendlines/backtest.py:118 in _run                  │
+│                                                                              │
+│   115 │   A = data.A                                                         │
+│   116 │   length, ext = (p.tl_primary_len, p.tl_primary_ext) if which ==     │
+│       "primary" else (p.tl_secondary_len, p.tl_secondary_ext)                │
+│   117 │   def _run():                                                        │
+│ ❱ 118 │   │   lines = ind.parkf_falling_lines(A.o, A.h, A.l, A.c, data.t_ms, │
+│       length=length, ext_mult=ext,                                           │
+│   119 │   │   │   │   │   │   │   │   │   │   log_chart=p.log_chart,         │
+│       tie=p.pivot_tie)                                                       │
+│   120 │   │   return ind.trendline_breaks(A.c, data.t_ms, lines,             │
+│       log_chart=p.log_chart)                                                 │
+│   121 │   return data.cached(("tl", length, ext, p.log_chart, p.pivot_tie),  │
+│       _run)                                                                  │
+│                                                                              │
+│ /home/manit/Desktop/fun_projects/abalation_backtest/linreg-trendlines-backte │
+│ st/src/strategies/linreg_trendlines/indicators.py:123 in parkf_falling_lines │
+│                                                                              │
+│   120 │   │   ay, ax = v, int(t_ms[t - right])                               │
+│   121 │   │   if ax == bx:                                                   │
+│   122 │   │   │   continue                                                   │
+│ ❱ 123 │   │   slope = (math.log(ay) - math.log(by)) / (ax - bx) if log_chart │
+│       else (ay - by) / (ax - bx)                                             │
+│   124 │   │   if slope < 0:                                                  │
+│   125 │   │   │   bar_time = int(t_ms[t] - t_ms[t - 1]) if t > 0 else 0      │
+│   126 │   │   │   lines.append((t, bx, by, slope, ax + ext_mult * bar_time * │
+│       25))                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ValueError: math domain error
+develop failed: lt_gc_v1
+=== lt_nq_v1 develop 2026-12-03T02:01:41Z

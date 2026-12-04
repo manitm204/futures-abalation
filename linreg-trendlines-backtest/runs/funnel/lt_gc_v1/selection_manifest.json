@@ -1,0 +1,129 @@
+{
+  "acceptance_holdout": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": null,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.0
+  },
+  "acceptance_validation": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": 40,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.3
+  },
+  "candidates": [],
+  "code_version": "b787b43e4447a34d0a2c290993c37e42faefef3d",
+  "config_sha256": "3ebc8446a6e008a3be10dacc21ab575de9ed43f694486b602229560aacfcd656",
+  "data_windows": {
+    "clean_root": "data/clean",
+    "development": {
+      "end": "2022-12-31",
+      "start": "2018-01-01"
+    },
+    "holdout": {
+      "end": null,
+      "start": "2025-01-01"
+    },
+    "timeframes": [
+      "5min",
+      "15min"
+    ],
+    "validation": {
+      "end": "2024-12-31",
+      "start": "2023-01-01"
+    }
+  },
+  "experiment_id": "lt_gc_v1",
+  "frozen_at": "2026-12-03T02:04:38.760685+00:00",
+  "frozen_manifest_sha256": "bd1224604d048acc4e38ade05a2518a525fa096eab0e84f15060db404e5a67c6",
+  "git_diff_sha256": "7077d5e06d4feef89c3a3b6accae0f0412dfe5a2c86dbcb6d65e56840ff32da7",
+  "git_dirty": true,
+  "seed": 2026120211,
+  "selection_rules": {
+    "gates": [
+      "1 integrity",
+      "2 trade count",
+      "3 performance & risk",
+      "4 parameter stability",
+      "5 time stability",
+      "6 dedup (complete linkage, best 2 per cluster)",
+      "7 execution stress"
+    ],
+    "ordering": "median stage-4 Sharpe (local_perturbation) desc, profitable dev years desc, dev Sharpe desc, config_id asc",
+    "validation_is_not_used_for_ranking": true
+  },
+  "sizing_and_costs": {
+    "allow_overlapping_trades": false,
+    "allow_pyramiding": false,
+    "allow_short": false,
+    "commission_minimum": 0.0,
+    "commission_per_contract": 2.5,
+    "commission_per_share": 0.0,
+    "extended_hours_slippage_multiplier": 1.0,
+    "fractional_shares": false,
+    "include_sec_finra_fees": false,
+    "instrument_type": "futures",
+    "intrabar_collision_mode": "stop_first",
+    "leverage": 1.0,
+    "max_open_positions_per_symbol": 1,
+    "risk_per_trade_pct": 0.0025,
+    "slippage_bps_limit_adverse": 0.0,
+    "slippage_bps_market": 0.0,
+    "slippage_bps_stop": 0.0,
+    "slippage_ticks_market": 1.0,
+    "slippage_ticks_stop": 1.0,
+    "starting_equity": 1000000.0
+  },
+  "symbol": "GC",
+  "validated_at": "2026-12-03T02:04:48.271212+00:00",
+  "validation_summary": [
+    {
+      "config_id": "cfg_190efa3d2aced7c9a4a9",
+      "reasons": [
+        "net_return -0.0054 <= 0.0",
+        "sharpe -0.073 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_784edc246da974b51065",
+      "reasons": [
+        "net_return -0.0277 <= 0.0",
+        "sharpe -0.321 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_0fb8223dc2ed61a70d85",
+      "reasons": [
+        "net_return -0.0345 <= 0.0",
+        "sharpe -0.561 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d059cff4e91c989699c8",
+      "reasons": [
+        "net_return -0.0376 <= 0.0",
+        "sharpe -0.423 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d902ef3450dd944e6dcf",
+      "reasons": [
+        "net_return -0.0105 <= 0.0",
+        "sharpe -0.132 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f159435e2fd34823e699",
+      "reasons": [
+        "net_return -0.0161 <= 0.0",
+        "sharpe -0.222 < 0.3"
+      ],
+      "status": "hard_reject"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+# ES futures (E-mini S&P 500) Linreg & Trendlines, v1, 5m + 15m bars: run lt_es_v1 (linreg_trendlines_v1, 2,808 configs).
+#
+# Specified 2026-12-02 by the user: ParkF's "[_ParkF]Linreg & Trendlines" TradingView indicator as a long-only
+# strategy. Baseline: 5m bars; buy when the close breaks above the 100-bar regression channel (upper 2 sd band,
+# the user's choice) or above a falling swing trendline; filters: close above the session VWAP (Globex 18:00 ET
+# anchor, the user's choice) and the last closed 15m Donchian-trendline signal bullish; exit when the close falls
+# below the Chandelier stop (highest close of 22 bars - 3 x ATR(22)), at the next open (the user's choice).
+# The same grid as NQ v1, specified before any result was seen (the user: "run it on gold, then nq, then es").
+# Ablation grid around that baseline (see src/strategies/linreg_trendlines/config.py). Gates, data splits and
+# costs are identical to the Trendline Hedge / MA crossover / Donchian futures funnels. No holdout reads.
+#
+# Thresholds are fixed for the duration of a run and are hashed into every run's outputs. They are NEVER
+# adjusted to hit a survivor count; zero survivors is a valid outcome.
+
+version: 1
+strategy: linreg_trendlines_v1
+symbol: ES
+seed: 2026120212
+
+data:
+  clean_root: data/clean
+  development: {start: 2018-01-01, end: 2022-12-31}
+  validation:  {start: 2023-01-01, end: 2024-12-31}
+  # end: null -> the actual available endpoint, recorded at access time.
+  holdout:     {start: 2025-01-01, end: null}
+  timeframes: ["5min", "15min"]
+
+data_history:
+  validation_previously_used_for_selection: true
+  validation_note: >-
+    No Linreg & Trendlines config has been scored on ES futures. ES 2023-2024 gated many other families (Trendline Hedge v2, MA crossover v1, Donchian v1, mean reversion, squeeze and more), and the researcher has read those results. Treated as used for selection.
+  holdout_previously_inspected: false   # not for this line; see the note
+  holdout_note: >-
+    No Linreg & Trendlines metrics have been computed on ES futures 2025+. The ES Trendline Hedge holdout (picks passed) was read on 2026-12-02, and other families were scored on ES 2025+, so the researcher has seen how that period treated intraday trend following.
+metrics:
+  return_frequency: daily          # mark-to-market equity at each session close
+  periods_per_year: 252            # Sharpe = mean/std(daily) * sqrt(252)
+  risk_free_rate_annual: 0.0
+  cash_treatment: >-
+    Idle cash earns 0% and the Sharpe excess return is measured against a 0%
+    risk-free rate, so the two assumptions are consistent.
+  drawdown_basis: daily session-close mark-to-market (understates intraday DD)
+
+execution:
+  baseline: configs/execution/futures.yaml   # $2.50/contract/side + 1 tick/side slippage, unlevered whole contracts
+
+integrity:            # stage 1
+  truncation_check_sample: 40
+  truncation_points: 3
+
+trade_count:          # stage 2 -- hard gate
+  min_completed_trades: 100
+  min_trades_per_year: 10
+  min_years_meeting_floor: 4
+
+performance:          # stage 3 -- hard gate
+  min_net_return: 0.0               # strictly greater than
+  min_sharpe: 0.75                  # annualized, daily MTM returns incl. flat days
+  max_drawdown: -0.30
+  max_drawdown_source: src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct
+
+parameter_stability:  # stage 4 -- hard gate
+  mode: local_perturbation          # gate on `local` moves below; grid neighbors are diagnostic only
+  local:
+    int_rel: 0.20                   # regression length and trendline pivot lengths: x0.8 / x1.2, rounded, >= 1 bar away
+    stop_atr_abs: 0.5               # numeric ATR stop -/+ 0.5 ("none" has no numeric move)
+    ce_mult_abs: 0.5                # Chandelier multiple -/+ 0.5
+    lr_band_abs: 0.5                # regression band -/+ 0.5 standard deviations
+  neighbor_mode: single_axis        # grid-neighbor diagnostic
+  min_frac_profitable: 0.70         # of the local moves, share with dev net return > 0
+  min_median_sharpe: 0.50           # median dev Sharpe of the local moves
+  prescreen:                        # big grids: fixed before the run, like every gate
+    max_configs: 3000               # if more than this many pass stage 3, cluster them first (stage-6 rules)
+    per_cluster: 3                  # and send only the best 3 per cluster by dev Sharpe into stage 4
+  perturbation:                     # diagnostic only, never a gate
+    n_per_config: 20
+    integer_rel_step: 0.15          # regression length, trendline pivot lengths
+    float_rel_step: 0.10            # regression band, Chandelier multiple, ATR stop (relative)
+
+time_stability:       # stage 5 -- light hard gate + diagnostics
+  min_profitable_years: 3
+  top_trades_k: 5
+  top_trades_frac: 0.05
+
+dedup:                # stage 6
+  corr_threshold: 0.80
+  return_basis: monthly
+  linkage: complete
+  reps_per_cluster: 2               # best 2 per cluster; a single-member cluster keeps its 1
+
+execution_stress:     # stage 7
+  gate_cost_multiplier: 1.5         # hard gate: positive dev net return
+  diagnostic_cost_multipliers: [2.0]
+  entry_delay_bars: 1
+  missed_entry_frac: 0.10
+  missed_entry_sims: 100
+  breakeven_max_multiplier: 25.0
+
+validation:           # stage 8 -- hard gate (frozen representatives only)
+  min_net_return: 0.0
+  min_sharpe: 0.30
+  max_drawdown: -0.30
+  min_completed_trades: 40          # project default from 2026-10-22
+
+confidence:           # stage 9 -- diagnostics only
+  dsr_threshold: 0.95
+  dsr_calibration_verified: false
+  effective_trials_method: li_ji
+  serial_dependence: lag1_effective_n
+  transfer_symbol: NQ                # unchanged rules, development period only
+
+holdout:              # stage 10 -- explicit `final-test` command only
+  acceptance:
+    min_net_return: 0.0
+    min_sharpe: 0.0
+    max_drawdown: -0.30
+    min_completed_trades: null
+
+# Earlier, related searches. These count toward the DSR "known prior" sensitivity only.
+research_history:
+  - name: "trendline hedge (NQ v1/v2, ES/YM/GC/CL/6E v2)"
+    n_configs: 8640
+    note: "Trendline cousin sharing the Chandelier exit and zard96's Donchian trendline; results seen (ES and NQ picks passed holdout, YM failed)."
+  - name: "donchian futures (ES/NQ v1, RTY/YM/GC/CL/6E v2)"
+    n_configs: 59904
+    note: "Channel-breakout cousin on the same futures data; results seen (NQ 15m only, weak)."
+  - name: "ma crossover futures (ES/NQ v1, YM/RTY v1, GC/CL/6E v2)"
+    n_configs: 29484
+    note: "Trend-following cousin; results seen (all holdout picks failed)."
