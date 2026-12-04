@@ -1,0 +1,9 @@
+<p><b>How the strategy works, in short.</b> Long only, intraday on 5- or 15-minute bars, flat by the close. It buys when the close <i>breaks above</i> one of two lines from ParkF's TradingView indicator:</p>
+<ul>
+<li><b>The regression channel:</b> a best-fit straight line through the last 50/100/200 closes, refitted every bar, with bands 1, 2 or 3 standard deviations above it. A close above the upper band means price is running unusually far above its own recent trend.</li>
+<li><b>A falling trendline:</b> a line through the last two swing highs (25-bar or 10-bar pivots). A close above it means the series of lower highs has broken.</li>
+</ul>
+<p>It trades only when the close is above the session VWAP and the 15-minute Donchian-trendline signal is a buy. It exits when the close falls below the Chandelier stop (highest close of 22 bars minus 2–4 ATR), and optionally on a fixed ATR stop.</p>
+<p><b>NQ result: the strongest validation of any trendline family so far, but partly NQ's rally.</b> 274 of 354 finalists passed 2023–24, with a median validation Sharpe of 0.81. Random long trades with the same time in market made a Sharpe of about 0.3–0.6 just from NQ rising, so the median passer beat only 75% of them. Still, 48 passers beat ≥90% of random runs and 19 beat ≥95%.</p>
+<p><b>What drives it: the regression break.</b> 273 of the 274 passers use the regression entry; only one uses the trendline entry alone. The most common winning shape is a <b>200-bar channel broken at 3σ (5m) or 1σ (15m), with a 1.5–3 ATR stop and the 15m Donchian filter on</b>. Best: #202 (5m, regression only, 200 bars, 3σ, CE 4×, 1.5 ATR stop) had validation Sharpe 1.82, PF 1.60, max DD −2.1%, 221 trades, and beat 99% of random runs. The VWAP filter barely matters: #202 and #203 are identical with it on or off, because a close 3σ above the channel is almost always above VWAP.</p>
+<p>Holdout (2025+) not run yet.</p>

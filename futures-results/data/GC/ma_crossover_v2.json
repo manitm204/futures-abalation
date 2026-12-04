@@ -1,0 +1,1014 @@
+{
+ "market": "GC",
+ "market_name": "Gold",
+ "strategy_key": "ma_crossover_v2",
+ "strategy_name": "MA crossover \u00b7 v2",
+ "variant": null,
+ "variant_label": null,
+ "stability_mode": "local_perturbation",
+ "validation_rules": {
+  "min_net_return": 0.0,
+  "min_sharpe": 0.3,
+  "max_drawdown": -0.3,
+  "min_completed_trades": 40
+ },
+ "run_id": "ma_gc_v2",
+ "generated_at": "2026-12-01T21:33:25+00:00",
+ "periods": {
+  "dev": [
+   "2018-01-01",
+   "2022-12-31"
+  ],
+  "val": [
+   "2023-01-01",
+   "2024-12-31"
+  ]
+ },
+ "strategy": {
+  "summary": "The classic moving-average crossover, moved from SPY/QQQ to CME futures with a deliberately wide grid. When the fast MA crosses above the slow MA, go long; with long + short, a cross below goes short (stop and reverse). Each setting is tested two ways: held overnight until the cross back (the classic version), or flat at every session close and re-entered at the next open while the trend still holds (the version a Topstep account can trade). Optional ATR stop and ADX trend-strength filter, or an MA-separation filter against whipsaw. Short-only versions are tested too, since these markets have no built-in upward drift.",
+  "formula": "regime = sign(MA_fast \u2212 MA_slow); enter on the first allowed bar after a cross, exit on the cross back",
+  "rules": [
+   {
+    "label": "Enter",
+    "text": "Fast MA of 3, 8 or 21 bars against a slow MA of 34, 144 or 610 bars, both EMAs or both SMAs of closes, run over the day-session bars across days. A run of bars on one side of the slow MA is tradable only if it began with a real cross. The entry is the first bar of the run where the filters hold (ADX(14) \u2265 25 when on; or, as an alternative filter, the two MAs at least 0.5 \u00d7 ATR(14) apart), filled at the next bar's open. Flat-by-the-close versions make no new decision in the last 30 minutes except on the last bar, which fills at the next session's open."
+   },
+   {
+    "label": "Exit",
+    "text": "A cross back exits at the next bar's open (long + short versions reverse at that same open). Optional stop at 1.5 or 3 \u00d7 ATR(14) from the entry, live inside each bar; a stop-out ends the run until the next cross. Flat-by-the-close versions close everything at the session's last close and re-enter next session if the trend held; held-overnight versions keep the position and are marked to market at each close."
+   },
+   {
+    "label": "Size",
+    "text": "Long, short or both; one position at a time. As many whole GC contracts as the account covers at full contract value (no leverage), starting from $1,000,000."
+   }
+  ],
+  "axes": [
+   {
+    "label": "Bar size",
+    "values": [
+     "5min",
+     "15min",
+     "1h"
+    ]
+   },
+   {
+    "label": "MA type",
+    "values": [
+     "EMA",
+     "SMA"
+    ]
+   },
+   {
+    "label": "Fast MA (bars)",
+    "values": [
+     "3",
+     "8",
+     "21"
+    ]
+   },
+   {
+    "label": "Slow MA (bars)",
+    "values": [
+     "34",
+     "144",
+     "610"
+    ]
+   },
+   {
+    "label": "Direction",
+    "values": [
+     "long",
+     "short",
+     "both"
+    ]
+   },
+   {
+    "label": "Holding",
+    "values": [
+     "flat by the close",
+     "held overnight"
+    ]
+   },
+   {
+    "label": "Stop",
+    "values": [
+     "none",
+     "1.5 ATR",
+     "3 ATR"
+    ]
+   },
+   {
+    "label": "Entry filter",
+    "values": [
+     "off",
+     "ADX \u2265 25",
+     "MAs \u2265 0.5 ATR apart"
+    ]
+   }
+  ],
+  "grid_size": 2916,
+  "length_note": "All lengths are in bars of the chosen bar size; stops are in ATR(14)."
+ },
+ "funnel": [
+  {
+   "name": "Start",
+   "sub": "every combination",
+   "n": 2916,
+   "why": "All 2,916 versions backtested once on 2018\u20132022 data."
+  },
+  {
+   "name": "1 \u00b7 Integrity",
+   "sub": "no cheating",
+   "n": 2916,
+   "why": "Per-trade checks on every version, with the MAs recomputed independently: each entry was the first allowed bar of a run that began with a real cross, every filter held, no signal was skipped while flat, exits came at the first stop touch, cross back or session close, fills were never better than the market, and flat-by-the-close versions never held overnight. Plus 40 random versions re-run on cut-off data. 0 failed."
+  },
+  {
+   "name": "2 \u00b7 Enough trades",
+   "sub": "\u2265100 trades, spread out",
+   "n": 2487,
+   "why": "Needs \u2265100 completed trades and \u226510 a year in \u22654 of the 5 years. Removed 429 (66 on 15min, 363 on 1h)."
+  },
+  {
+   "name": "3 \u00b7 Profit",
+   "sub": "net > 0, Sharpe \u2265 0.75",
+   "n": 1,
+   "why": "Needs a net profit, Sharpe \u2265 0.75 and drawdown no worse than 30%. Removed 2,486 (972 on 5min, 905 on 15min, 609 on 1h); 2,039 of them lost money."
+  },
+  {
+   "name": "4 \u00b7 Stable settings",
+   "sub": "nudged settings also work",
+   "n": 1,
+   "why": "Each setting is nudged one at a time, down and up: fast and slow MA length by \u00b120% (rounded, at least one bar, fast kept below slow), an ATR stop by \u00b10.5, the ADX threshold by \u00b15 and the MA separation by \u00b10.25 ATR (\"no stop\" and \"no filter\" have nothing to nudge). At least 70% of the nudged versions must be profitable, with median Sharpe \u2265 0.5. Removed 0."
+  },
+  {
+   "name": "5 \u00b7 Time stability",
+   "sub": "\u22653 profitable years",
+   "n": 1,
+   "why": "Removed 0."
+  },
+  {
+   "name": "6 \u00b7 Remove duplicates",
+   "sub": "best 2 per group",
+   "n": 1,
+   "why": "Versions whose monthly returns correlate \u2265 0.8 form a group; the best 2 of each go on (a group of one keeps its one). 1 versions formed 1 groups; 1 of the 1 picks are distinct backtests."
+  },
+  {
+   "name": "7 \u00b7 Cost stress",
+   "sub": "profitable at 1.5\u00d7 costs",
+   "n": 1,
+   "why": "Removed 0."
+  },
+  {
+   "name": "8 \u00b7 Validation",
+   "sub": "2023\u20132024, new data",
+   "n": 1,
+   "why": "Frozen finalists run once on unseen data: needs net > 0, Sharpe \u2265 0.3, drawdown no worse than 30% and \u226540 trades."
+  }
+ ],
+ "stable": {
+  "n": 1,
+  "axes": [
+   {
+    "axis": "timeframe",
+    "label": "Bar size",
+    "values": [
+     {
+      "v": "5min",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "15min",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     },
+     {
+      "v": "1h",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "ma_type",
+    "label": "MA type",
+    "values": [
+     {
+      "v": "EMA",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     },
+     {
+      "v": "SMA",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "fast_length",
+    "label": "Fast MA (bars)",
+    "values": [
+     {
+      "v": "3",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     },
+     {
+      "v": "8",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "21",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "slow_length",
+    "label": "Slow MA (bars)",
+    "values": [
+     {
+      "v": "34",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "144",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "610",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     }
+    ]
+   },
+   {
+    "axis": "direction",
+    "label": "Direction",
+    "values": [
+     {
+      "v": "long",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "short",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "both",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     }
+    ]
+   },
+   {
+    "axis": "hold",
+    "label": "Holding",
+    "values": [
+     {
+      "v": "flat by the close",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     },
+     {
+      "v": "held overnight",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "stop",
+    "label": "Stop",
+    "values": [
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "1.5 ATR",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     },
+     {
+      "v": "3 ATR",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "filter",
+    "label": "Entry filter",
+    "values": [
+     {
+      "v": "off",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "ADX \u2265 25",
+      "n": 1,
+      "median_sharpe": 0.7508313133520087
+     },
+     {
+      "v": "MAs \u2265 0.5 ATR apart",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   }
+  ],
+  "by_timeframe": [
+   {
+    "timeframe": "15min",
+    "n": 1,
+    "axes": [
+     {
+      "axis": "ma_type",
+      "label": "MA type",
+      "values": [
+       {
+        "v": "EMA",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       },
+       {
+        "v": "SMA",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "fast_length",
+      "label": "Fast MA (bars)",
+      "values": [
+       {
+        "v": "3",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       },
+       {
+        "v": "8",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "21",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "slow_length",
+      "label": "Slow MA (bars)",
+      "values": [
+       {
+        "v": "34",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "144",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "610",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       }
+      ]
+     },
+     {
+      "axis": "direction",
+      "label": "Direction",
+      "values": [
+       {
+        "v": "long",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "short",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "both",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       }
+      ]
+     },
+     {
+      "axis": "hold",
+      "label": "Holding",
+      "values": [
+       {
+        "v": "flat by the close",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       },
+       {
+        "v": "held overnight",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "stop",
+      "label": "Stop",
+      "values": [
+       {
+        "v": "none",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "1.5 ATR",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       },
+       {
+        "v": "3 ATR",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "filter",
+      "label": "Entry filter",
+      "values": [
+       {
+        "v": "off",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "ADX \u2265 25",
+        "n": 1,
+        "median_sharpe": 0.7508313133520087
+       },
+       {
+        "v": "MAs \u2265 0.5 ATR apart",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "ablation": [
+  {
+   "axis": "timeframe",
+   "label": "Bar size",
+   "values": [
+    {
+     "v": "5min",
+     "n": 972,
+     "pct_profitable": 0.19032921810699588,
+     "median_sharpe": -0.2531761031112759,
+     "p90_sharpe": 0.15647426383592167,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "15min",
+     "n": 972,
+     "pct_profitable": 0.26337448559670784,
+     "median_sharpe": -0.18194001617538255,
+     "p90_sharpe": 0.22508319637859756,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "1h",
+     "n": 972,
+     "pct_profitable": 0.08333333333333333,
+     "median_sharpe": -0.45916284085777037,
+     "p90_sharpe": -0.00867640719889159,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "ma_type",
+   "label": "MA type",
+   "values": [
+    {
+     "v": "EMA",
+     "n": 1458,
+     "pct_profitable": 0.17832647462277093,
+     "median_sharpe": -0.29533047365726983,
+     "p90_sharpe": 0.15016140895487987,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "SMA",
+     "n": 1458,
+     "pct_profitable": 0.17969821673525377,
+     "median_sharpe": -0.28606408728015076,
+     "p90_sharpe": 0.15653721670987922,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "fast_length",
+   "label": "Fast MA (bars)",
+   "values": [
+    {
+     "v": "3",
+     "n": 972,
+     "pct_profitable": 0.147119341563786,
+     "median_sharpe": -0.30468966978375,
+     "p90_sharpe": 0.1041966664864873,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "8",
+     "n": 972,
+     "pct_profitable": 0.20267489711934156,
+     "median_sharpe": -0.24513350606810283,
+     "p90_sharpe": 0.1606900666386113,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "21",
+     "n": 972,
+     "pct_profitable": 0.18724279835390947,
+     "median_sharpe": -0.331624778897351,
+     "p90_sharpe": 0.17742453685711337,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "slow_length",
+   "label": "Slow MA (bars)",
+   "values": [
+    {
+     "v": "34",
+     "n": 972,
+     "pct_profitable": 0.12037037037037036,
+     "median_sharpe": -0.38544867465279153,
+     "p90_sharpe": 0.08560751959813116,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "144",
+     "n": 972,
+     "pct_profitable": 0.2037037037037037,
+     "median_sharpe": -0.24259202485403686,
+     "p90_sharpe": 0.19094997397611918,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "610",
+     "n": 972,
+     "pct_profitable": 0.21296296296296297,
+     "median_sharpe": -0.23970825573173477,
+     "p90_sharpe": 0.17878657801597636,
+     "n_stage3": 1,
+     "n_survivors": 1
+    }
+   ]
+  },
+  {
+   "axis": "direction",
+   "label": "Direction",
+   "values": [
+    {
+     "v": "long",
+     "n": 972,
+     "pct_profitable": 0.31893004115226337,
+     "median_sharpe": -0.10972535653861472,
+     "p90_sharpe": 0.2581502831871928,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "short",
+     "n": 972,
+     "pct_profitable": 0.09773662551440329,
+     "median_sharpe": -0.4080105752312736,
+     "p90_sharpe": 0.01866722239071934,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "both",
+     "n": 972,
+     "pct_profitable": 0.12037037037037036,
+     "median_sharpe": -0.3455226065824352,
+     "p90_sharpe": 0.07274661712323,
+     "n_stage3": 1,
+     "n_survivors": 1
+    }
+   ]
+  },
+  {
+   "axis": "hold",
+   "label": "Holding",
+   "values": [
+    {
+     "v": "flat by the close",
+     "n": 1458,
+     "pct_profitable": 0.15843621399176955,
+     "median_sharpe": -0.3735780825867512,
+     "p90_sharpe": 0.10856748304277582,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "held overnight",
+     "n": 1458,
+     "pct_profitable": 0.19958847736625515,
+     "median_sharpe": -0.23648957338147075,
+     "p90_sharpe": 0.1850934432984027,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "stop",
+   "label": "Stop",
+   "values": [
+    {
+     "v": "none",
+     "n": 972,
+     "pct_profitable": 0.09465020576131687,
+     "median_sharpe": -0.4265522407259945,
+     "p90_sharpe": 0.029679712479531547,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "1.5 ATR",
+     "n": 972,
+     "pct_profitable": 0.24897119341563786,
+     "median_sharpe": -0.20142090440756202,
+     "p90_sharpe": 0.21417322998956495,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "3 ATR",
+     "n": 972,
+     "pct_profitable": 0.1934156378600823,
+     "median_sharpe": -0.24565210755932015,
+     "p90_sharpe": 0.16750820441241984,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "filter",
+   "label": "Entry filter",
+   "values": [
+    {
+     "v": "off",
+     "n": 972,
+     "pct_profitable": 0.15637860082304528,
+     "median_sharpe": -0.3192335456327743,
+     "p90_sharpe": 0.11037931684051802,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "ADX \u2265 25",
+     "n": 972,
+     "pct_profitable": 0.19547325102880658,
+     "median_sharpe": -0.26030087554796233,
+     "p90_sharpe": 0.19435675306111952,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "MAs \u2265 0.5 ATR apart",
+     "n": 972,
+     "pct_profitable": 0.18518518518518517,
+     "median_sharpe": -0.295898373679878,
+     "p90_sharpe": 0.15234238788624316,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  }
+ ],
+ "length_map": {
+  "title": "Fast MA (bars) \u00d7 Slow MA (bars)",
+  "pair_text": "fast ma and slow ma",
+  "corner": "Fast \u2193 \u00b7 Slow \u2192",
+  "row_short": "fast",
+  "col_short": "slow",
+  "order": 1,
+  "fixed": {
+   "Bar size": "15min",
+   "MA type": "EMA",
+   "Direction": "both",
+   "Holding": "flat by the close",
+   "Stop": "1.5 ATR",
+   "Entry filter": "ADX \u2265 25"
+  },
+  "center": [
+   "3",
+   "610"
+  ],
+  "rows": [
+   "3",
+   "8",
+   "21"
+  ],
+  "cols": [
+   "34",
+   "144",
+   "610"
+  ],
+  "sharpe": [
+   [
+    0.48003815045159837,
+    0.3491855415780081,
+    0.7508313133520087
+   ],
+   [
+    0.20060075053154863,
+    0.44150087119807524,
+    0.2695996889186976
+   ],
+   [
+    -0.013962557578068534,
+    0.13645045374352469,
+    0.3629489785149825
+   ]
+  ],
+  "trades": [
+   [
+    1085,
+    799,
+    405
+   ],
+   [
+    885,
+    645,
+    322
+   ],
+   [
+    744,
+    481,
+    250
+   ]
+  ]
+ },
+ "luck": {
+  "n_sims": 100,
+  "levels": [
+   15
+  ],
+  "method": "Per bar size, direction setting and hold: random trades at random times, never overlapping, covering the target share of the validation window's bars; session-mode groups keep every trade inside one session (closed by its last bar), overnight groups let trades span sessions. Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "curves": [
+   {
+    "timeframe": "15min \u00b7 long + short (45% long) \u00b7 flat by the close",
+    "match": {
+     "timeframe": "15min",
+     "direction": "both",
+     "hold": "flat by the close"
+    },
+    "rows": [
+     {
+      "actual_exposure": 0.14999417532278422,
+      "exposure_pct": 15,
+      "frac_profitable": 0.4,
+      "mean_return": -0.007449149999989528,
+      "mean_sharpe": -0.12486680322557614,
+      "mean_trades": 138.43,
+      "median_return": -0.009829999999989347,
+      "median_sharpe": -0.1307140183981273,
+      "p10_return": -0.06124999999999022,
+      "p10_sharpe": -0.9967715730689695,
+      "p90_return": 0.04912550000001157,
+      "p90_sharpe": 0.7902449649589987
+     }
+    ],
+    "trade_bars": [
+     11.0,
+     11.074074074074074
+    ],
+    "p_long": 0.45185185185185184
+   }
+  ],
+  "text": "For every whole-percent time in market in each group's 2023\u20132024 range, 100 random runs trade GC at random times on random days. Each group is one bar size, direction setting and holding style. The random trades never overlap; for flat-by-the-close groups they stay inside one session and close by its last bar, for held-overnight groups they may span sessions. Their lengths are drawn from that group's own finalist trades, so trade counts and costs match. Long-only groups trade long and short-only groups short; long-and-short groups go long with the same share of trades their finalists did. They pay the same costs and use the same sizing and Sharpe math as the strategy."
+ },
+ "finalists": [
+  {
+   "order": 1,
+   "group": 0,
+   "config_id": "cfg_2bc5",
+   "settings": {
+    "timeframe": "15min",
+    "ma_type": "EMA",
+    "fast_length": "3",
+    "slow_length": "610",
+    "direction": "both",
+    "hold": "flat by the close",
+    "stop": "1.5 ATR",
+    "filter": "ADX \u2265 25"
+   },
+   "dev": {
+    "net_return": 0.16781635656543314,
+    "cagr": 0.03205608565865581,
+    "sharpe": 0.7508313133520087,
+    "max_drawdown": -0.04782882190364046,
+    "exposure": 0.15638478126925448,
+    "win_rate": 0.4074074074074074,
+    "profit_factor": 1.2836826745996426,
+    "n_completed_trades": 405.0,
+    "turnover_annual": 218.36710877474215
+   },
+   "val": {
+    "net_return": 0.04221569326301933,
+    "cagr": 0.021448634451934234,
+    "sharpe": 0.758684504109375,
+    "max_drawdown": -0.03620155539401271,
+    "exposure": 0.14513154062712358,
+    "win_rate": 0.4444444444444444,
+    "profit_factor": 1.2415197544081202,
+    "n_completed_trades": 135.0,
+    "turnover_annual": 157.14534848508325
+   },
+   "status": "pass",
+   "reasons": [],
+   "exits": {
+    "cross": 55,
+    "eod": 198,
+    "stop": 152
+   },
+   "stress_1_5x": 0.12990150944180257,
+   "breakeven_cost_x": 3.6637015635664545,
+   "transfer_sharpe": 0.09767086288558866,
+   "neighbor_median_sharpe": 0.2695996889186976,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6762610185609118,
+   "local_detail": [
+    {
+     "move": "fast_length=2",
+     "sharpe": 0.6434082244694864,
+     "net_return": 0.1470896726038775,
+     "trades": 442
+    },
+    {
+     "move": "fast_length=4",
+     "sharpe": 0.7079986400401432,
+     "net_return": 0.15427953240967818,
+     "trades": 381
+    },
+    {
+     "move": "slow_length=488",
+     "sharpe": 0.6445233970816804,
+     "net_return": 0.14630547214790202,
+     "trades": 456
+    },
+    {
+     "move": "slow_length=732",
+     "sharpe": 0.8254243515843275,
+     "net_return": 0.1702823298821301,
+     "trades": 340
+    },
+    {
+     "move": "stop_atr=1",
+     "sharpe": 0.8363448216700466,
+     "net_return": 0.17236422827164288,
+     "trades": 366
+    },
+    {
+     "move": "stop_atr=2",
+     "sharpe": 0.7527231157259014,
+     "net_return": 0.17631027921287523,
+     "trades": 458
+    },
+    {
+     "move": "min_adx=20",
+     "sharpe": 0.4356271419464311,
+     "net_return": 0.09413795848379714,
+     "trades": 448
+    },
+    {
+     "move": "min_adx=30",
+     "sharpe": 0.5925708826797075,
+     "net_return": 0.11514743343701461,
+     "trades": 340
+    }
+   ],
+   "dsr": 0.18942483923180603,
+   "luck": {
+    "exposure_level": 15,
+    "luck_pct_sharpe": 0.89,
+    "luck_pct_return": 0.85
+   }
+  }
+ ],
+ "short_labels": {
+  "timeframe": "Bar",
+  "ma_type": "MA",
+  "fast_length": "Fast",
+  "slow_length": "Slow",
+  "direction": "Side",
+  "hold": "Hold",
+  "stop": "Stop",
+  "adx_filter": "ADX",
+  "filter": "Filter"
+ },
+ "exit_labels": [
+  [
+   "cross",
+   "cross",
+   "cross back"
+  ],
+  [
+   "eod",
+   "close",
+   "session close"
+  ],
+  [
+   "stop",
+   "stop",
+   "stop"
+  ]
+ ],
+ "local_moves": [
+  [
+   "fast_length",
+   "Fast"
+  ],
+  [
+   "slow_length",
+   "Slow"
+  ],
+  [
+   "stop_atr",
+   "Stop"
+  ],
+  [
+   "min_adx",
+   "ADX"
+  ],
+  [
+   "min_sep_atr",
+   "Sep"
+  ]
+ ],
+ "benchmark": {
+  "label": "Holding GC (rolled, unlevered)",
+  "dev": {
+   "net_return": 0.20927013541902206,
+   "sharpe": 0.3310884716031788,
+   "max_drawdown": -0.2415554274550349
+  },
+  "val": {
+   "net_return": 0.2965054459911505,
+   "sharpe": 1.0009195887796203,
+   "max_drawdown": -0.13286061106438107
+  }
+ },
+ "transfer_symbol": "CL",
+ "dsr": {
+  "effective_trials": 392.000000000001,
+  "raw_trials": 2916.0
+ },
+ "assumptions": [
+  "Data: Databento CME continuous front month (GC.v.0), 1-minute bars aggregated to 5 minutes, 15 minutes and 1h. Rolls are back-adjusted so the roll gap is not treated as a price move.",
+  "Day session bars only: COMEX gold day session 08:20-13:30 NY (open outcry hours, settlement 13:30) on NYSE trading days. Overnight Globex bars are not in the data: held-overnight versions take the overnight move at the next day-session open, and their stops can't trigger overnight (a gap through the stop fills at the open). Positions held across a roll earn the back-adjusted move with no extra roll cost.",
+  "Costs: 1 tick slippage per side (stops too) and $2.50 commission per contract per side, including the session-close exit.",
+  "Signals are decided on a bar's close and filled at the next bar's open, so there is no intrabar ordering problem at entry. Stops are live inside each bar and fill at the worse of the bar's open and the stop.",
+  "The MAs, ATR(14) and ADX(14) run over the day-session bars across days, so the overnight gap sits inside long MAs and enters the first bars of each session.",
+  "Each trade uses the whole account in whole contracts with no leverage, the same as the other futures runs; the stop changes where the trade exits, not how big it is.",
+  "Sharpe uses daily mark-to-market returns (\u221a252), with idle cash earning 0%. Time in market is the share of bars with an open position.",
+  "The SPY/QQQ MA crossover studies (308,832 long-only, held-overnight configs) were not used to narrow this grid: the ranges are deliberately wide because ETF results need not carry over to futures.",
+  "Holdout (2025 onward) has not been run. It is a one-time final test and needs an explicit go-ahead."
+ ],
+ "source": "ma-crossover-futures-backtest/runs/funnel/ma_gc_v2/ \u00b7 configs/funnel/ma_funnel_gc_v2.yaml"
+}

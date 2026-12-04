@@ -1,0 +1,788 @@
+{
+ "market": "6E",
+ "market_name": "Euro FX",
+ "strategy_key": "linreg_trendlines_v1",
+ "strategy_name": "Linreg & trendlines \u00b7 v1",
+ "variant": null,
+ "variant_label": null,
+ "stability_mode": "local_perturbation",
+ "validation_rules": {
+  "min_net_return": 0.0,
+  "min_sharpe": 0.3,
+  "max_drawdown": -0.3,
+  "min_completed_trades": 40
+ },
+ "run_id": "lt_6e_v1",
+ "generated_at": "2026-12-03T04:23:58+00:00",
+ "periods": {
+  "dev": [
+   "2018-01-01",
+   "2022-12-31"
+  ],
+  "val": [
+   "2023-01-01",
+   "2024-12-31"
+  ]
+ },
+ "strategy": {
+  "summary": "ParkF's \"Linreg & Trendlines\" TradingView indicator turned into a long-only intraday strategy (the user's brief: NQ, 5-minute bars). It buys when the close breaks above the upper band of a linear regression channel or above a falling swing trendline, if price is above the session VWAP and the 15-minute Donchian-trendline signal is bullish, and exits on a Chandelier trailing stop. The grid tests each entry alone and together, on 5- and 15-minute bars, the regression length and band, which trendlines count, each filter on and off, the Chandelier multiple and an optional ATR stop.",
+  "formula": "(close \u2191 regression band \u2228 close \u2191 falling trendline) \u2227 close > session VWAP \u2227 15m Donchian signal long",
+  "rules": [
+   {
+    "label": "Regression",
+    "text": "Enter when the close crosses above the upper band of a 50, 100 or 200-bar linear regression channel on the close, 1\u03c3, 2\u03c3 or 3\u03c3 standard deviations above the regression line. The channel is refitted at every bar close, as the script does on a live chart."
+   },
+   {
+    "label": "Trendline",
+    "text": "Enter when the close crosses above a falling line through two consecutive swing highs of the script's primary (25-bar pivots) or secondary (10-bar pivots) trendlines. A line appears once its second pivot is confirmed and runs 50 (primary) or 25 (secondary) bars past it."
+   },
+   {
+    "label": "Filters",
+    "text": "The close is above the session VWAP (from the 18:00 ET Globex open), and the last closed 15-minute Donchian-trendline signal (zard96, length 60) is a buy not yet followed by its exit. Each can be switched off."
+   },
+   {
+    "label": "Exit",
+    "text": "Long only, one position at a time. Exit when the close falls below the Chandelier stop (highest close of 22 bars minus 2\u00d7, 3\u00d7 or 4\u00d7 ATR(22)), at the next open. Optional stop at 1.5 or 3 \u00d7 ATR(14) from the entry, live inside each bar. Fills until 30 minutes before the session close; everything is closed at the day session's last close. As many whole 6E contracts as the account covers at full contract value (no leverage), starting from $1,000,000."
+   }
+  ],
+  "axes": [
+   {
+    "label": "Bar size",
+    "values": [
+     "5min",
+     "15min"
+    ]
+   },
+   {
+    "label": "Entries",
+    "values": [
+     "both entries",
+     "regression only",
+     "trendline only"
+    ]
+   },
+   {
+    "label": "Regression length (bars)",
+    "values": [
+     "50",
+     "100",
+     "200"
+    ]
+   },
+   {
+    "label": "Regression band broken (\u03c3)",
+    "values": [
+     "1\u03c3",
+     "2\u03c3",
+     "3\u03c3"
+    ]
+   },
+   {
+    "label": "Trendlines",
+    "values": [
+     "primary + secondary",
+     "primary (25)",
+     "secondary (10)"
+    ]
+   },
+   {
+    "label": "Session VWAP filter",
+    "values": [
+     "on",
+     "off"
+    ]
+   },
+   {
+    "label": "15m Donchian-trendline filter",
+    "values": [
+     "on",
+     "off"
+    ]
+   },
+   {
+    "label": "Chandelier multiple (ATR)",
+    "values": [
+     "2\u00d7",
+     "3\u00d7",
+     "4\u00d7"
+    ]
+   },
+   {
+    "label": "Stop",
+    "values": [
+     "none",
+     "1.5 ATR",
+     "3 ATR"
+    ]
+   }
+  ],
+  "grid_size": 2808,
+  "length_note": "Lengths are in bars of the chosen bar size; windows are minutes from the day-session open (CME FX day session 08:20-15:00 NY (former pit hours)). Settings an entry doesn't use are not varied, so the grid has no duplicates."
+ },
+ "funnel": [
+  {
+   "name": "Start",
+   "sub": "every combination",
+   "n": 2808,
+   "why": "All 2,808 versions backtested once on 2018\u20132022 data."
+  },
+  {
+   "name": "1 \u00b7 Integrity",
+   "sub": "no cheating",
+   "n": 2808,
+   "why": "Per-trade checks on every version, with every trade re-derived by a separate bar-by-bar reference loop: each entry was a qualifying signal inside its window with the right entry label, no signal was skipped while flat, exits came at the first stop touch, exit signal or session close, fills were never better than the market, and nothing was held overnight. Plus 40 random versions re-run on cut-off data. 0 failed."
+  },
+  {
+   "name": "2 \u00b7 Enough trades",
+   "sub": "\u2265100 trades, spread out",
+   "n": 2762,
+   "why": "Needs \u2265100 completed trades and \u226510 a year in \u22654 of the 5 years. Removed 46 (10 on 5min, 36 on 15min)."
+  },
+  {
+   "name": "3 \u00b7 Profit",
+   "sub": "net > 0, Sharpe \u2265 0.75",
+   "n": 0,
+   "why": "Needs a net profit, Sharpe \u2265 0.75 and drawdown no worse than 30%. Removed 2,762 (1,394 on 5min, 1,368 on 15min); 2,638 of them lost money."
+  },
+  {
+   "name": "4 \u00b7 Stable settings",
+   "sub": "nudged settings also work",
+   "n": 0,
+   "why": "Each setting is nudged one at a time, down and up: for the entries a version trades, the regression length and the trendline pivot lengths by \u00b120% (at least one bar) and the regression band by \u00b10.5\u03c3, the Chandelier multiple by \u00b10.5, and an ATR stop by \u00b10.5 (\"no stop\" has nothing to nudge). The pivot lengths (25 and 10) are the script's fixed settings, nudged to check the result does not hang on them. At least 70% of the nudged versions must be profitable, with median Sharpe \u2265 0.5. Removed 0."
+  },
+  {
+   "name": "5 \u00b7 Time stability",
+   "sub": "\u22653 profitable years",
+   "n": 0,
+   "why": "Removed 0."
+  },
+  {
+   "name": "6 \u00b7 Remove duplicates",
+   "sub": "best 2 per group",
+   "n": 0,
+   "why": "Versions whose monthly returns correlate \u2265 0.8 form a group; the best 2 of each go on (a group of one keeps its one). 0 versions formed 0 groups; 0 of the 0 picks are distinct backtests."
+  },
+  {
+   "name": "7 \u00b7 Cost stress",
+   "sub": "profitable at 1.5\u00d7 costs",
+   "n": 0,
+   "why": "Removed 0."
+  },
+  {
+   "name": "8 \u00b7 Validation",
+   "sub": "2023\u20132024, new data",
+   "n": 0,
+   "why": "Frozen finalists run once on unseen data: needs net > 0, Sharpe \u2265 0.3, drawdown no worse than 30% and \u226540 trades."
+  }
+ ],
+ "stable": {
+  "n": 0,
+  "axes": [
+   {
+    "axis": "timeframe",
+    "label": "Bar size",
+    "values": [
+     {
+      "v": "5min",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "15min",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "setups",
+    "label": "Entries",
+    "values": [
+     {
+      "v": "both entries",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "regression only",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "trendline only",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "lr_length",
+    "label": "Regression length (bars)",
+    "values": [
+     {
+      "v": "50",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "100",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "200",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "lr_band",
+    "label": "Regression band broken (\u03c3)",
+    "values": [
+     {
+      "v": "1\u03c3",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "2\u03c3",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "3\u03c3",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "tl_set",
+    "label": "Trendlines",
+    "values": [
+     {
+      "v": "primary + secondary",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "primary (25)",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "secondary (10)",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "vwap_filter",
+    "label": "Session VWAP filter",
+    "values": [
+     {
+      "v": "on",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "off",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "dn_filter",
+    "label": "15m Donchian-trendline filter",
+    "values": [
+     {
+      "v": "on",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "off",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "ce_mult",
+    "label": "Chandelier multiple (ATR)",
+    "values": [
+     {
+      "v": "2\u00d7",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "3\u00d7",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "4\u00d7",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "stop",
+    "label": "Stop",
+    "values": [
+     {
+      "v": "none",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "1.5 ATR",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "3 ATR",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   }
+  ],
+  "by_timeframe": []
+ },
+ "ablation": [
+  {
+   "axis": "timeframe",
+   "label": "Bar size",
+   "values": [
+    {
+     "v": "5min",
+     "n": 1404,
+     "pct_profitable": 0.0405982905982906,
+     "median_sharpe": -0.9803213007053894,
+     "p90_sharpe": -0.29956791747926315,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "15min",
+     "n": 1404,
+     "pct_profitable": 0.06054131054131054,
+     "median_sharpe": -0.4886772838626116,
+     "p90_sharpe": -0.06887448195891901,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "setups",
+   "label": "Entries",
+   "values": [
+    {
+     "v": "both entries",
+     "n": 1944,
+     "pct_profitable": 0.01440329218106996,
+     "median_sharpe": -0.7365424113473639,
+     "p90_sharpe": -0.2304332094898652,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "regression only",
+     "n": 648,
+     "pct_profitable": 0.08950617283950617,
+     "median_sharpe": -0.6200621343493711,
+     "p90_sharpe": -0.027974125150093506,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "trendline only",
+     "n": 216,
+     "pct_profitable": 0.25925925925925924,
+     "median_sharpe": -0.22884216952644548,
+     "p90_sharpe": 0.18010151134994223,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "lr_length",
+   "label": "Regression length (bars)",
+   "values": [
+    {
+     "v": "50",
+     "n": 864,
+     "pct_profitable": 0.04861111111111111,
+     "median_sharpe": -0.6993085039769534,
+     "p90_sharpe": -0.10874801945284528,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "100",
+     "n": 864,
+     "pct_profitable": 0.03125,
+     "median_sharpe": -0.7194540217114286,
+     "p90_sharpe": -0.2987359075333239,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "200",
+     "n": 864,
+     "pct_profitable": 0.019675925925925927,
+     "median_sharpe": -0.7028388524389881,
+     "p90_sharpe": -0.20225027007335203,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "lr_band",
+   "label": "Regression band broken (\u03c3)",
+   "values": [
+    {
+     "v": "1\u03c3",
+     "n": 864,
+     "pct_profitable": 0.0,
+     "median_sharpe": -0.9803213007053894,
+     "p90_sharpe": -0.582758898078075,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "2\u03c3",
+     "n": 864,
+     "pct_profitable": 0.03356481481481482,
+     "median_sharpe": -0.7079930576427176,
+     "p90_sharpe": -0.22135918621295658,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "3\u03c3",
+     "n": 864,
+     "pct_profitable": 0.06597222222222222,
+     "median_sharpe": -0.3643331829605977,
+     "p90_sharpe": -0.04845395056685128,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "tl_set",
+   "label": "Trendlines",
+   "values": [
+    {
+     "v": "primary + secondary",
+     "n": 720,
+     "pct_profitable": 0.02361111111111111,
+     "median_sharpe": -0.755737190797985,
+     "p90_sharpe": -0.21216577147419988,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "primary (25)",
+     "n": 720,
+     "pct_profitable": 0.04861111111111111,
+     "median_sharpe": -0.5903944458537123,
+     "p90_sharpe": -0.12087036966988901,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "secondary (10)",
+     "n": 720,
+     "pct_profitable": 0.044444444444444446,
+     "median_sharpe": -0.798507730548319,
+     "p90_sharpe": -0.14364878152365865,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "vwap_filter",
+   "label": "Session VWAP filter",
+   "values": [
+    {
+     "v": "on",
+     "n": 1404,
+     "pct_profitable": 0.06054131054131054,
+     "median_sharpe": -0.6433339011569077,
+     "p90_sharpe": -0.10077734205858077,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "off",
+     "n": 1404,
+     "pct_profitable": 0.0405982905982906,
+     "median_sharpe": -0.737699589443477,
+     "p90_sharpe": -0.15092195818505466,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "dn_filter",
+   "label": "15m Donchian-trendline filter",
+   "values": [
+    {
+     "v": "on",
+     "n": 1404,
+     "pct_profitable": 0.06054131054131054,
+     "median_sharpe": -0.6899834636086399,
+     "p90_sharpe": -0.07289840985665713,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "off",
+     "n": 1404,
+     "pct_profitable": 0.0405982905982906,
+     "median_sharpe": -0.6866999287791704,
+     "p90_sharpe": -0.16403432101291868,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "ce_mult",
+   "label": "Chandelier multiple (ATR)",
+   "values": [
+    {
+     "v": "2\u00d7",
+     "n": 936,
+     "pct_profitable": 0.029914529914529916,
+     "median_sharpe": -0.7982905951968515,
+     "p90_sharpe": -0.1961034629100078,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "3\u00d7",
+     "n": 936,
+     "pct_profitable": 0.07158119658119658,
+     "median_sharpe": -0.6505276005542875,
+     "p90_sharpe": -0.06701203710034223,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "4\u00d7",
+     "n": 936,
+     "pct_profitable": 0.050213675213675216,
+     "median_sharpe": -0.6266391526591251,
+     "p90_sharpe": -0.0990977509803578,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "stop",
+   "label": "Stop",
+   "values": [
+    {
+     "v": "none",
+     "n": 936,
+     "pct_profitable": 0.05128205128205128,
+     "median_sharpe": -0.6793303614122427,
+     "p90_sharpe": -0.12459441902125121,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "1.5 ATR",
+     "n": 936,
+     "pct_profitable": 0.056623931623931624,
+     "median_sharpe": -0.677871842518746,
+     "p90_sharpe": -0.10077734205858077,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "3 ATR",
+     "n": 936,
+     "pct_profitable": 0.0438034188034188,
+     "median_sharpe": -0.7111652790531533,
+     "p90_sharpe": -0.1388989170096822,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  }
+ ],
+ "length_map": {
+  "title": "Regression length (bars) \u00d7 Regression band broken (\u03c3)",
+  "pair_text": "regression length and regression band broken",
+  "corner": "LR len \u2193 \u00b7 Band \u2192",
+  "row_short": "lr len",
+  "col_short": "band",
+  "order": null,
+  "fixed": {
+   "Bar size": "5min",
+   "Entries": "regression only",
+   "Trendlines": "primary + secondary",
+   "Session VWAP filter": "on",
+   "15m Donchian-trendline filter": "on",
+   "Chandelier multiple (ATR)": "3\u00d7",
+   "Stop": "3 ATR"
+  },
+  "center": [
+   "100",
+   "3\u03c3"
+  ],
+  "rows": [
+   "50",
+   "100",
+   "200"
+  ],
+  "cols": [
+   "1\u03c3",
+   "2\u03c3",
+   "3\u03c3"
+  ],
+  "sharpe": [
+   [
+    -1.141214117772667,
+    -0.7053762011564384,
+    0.15588666209497445
+   ],
+   [
+    -0.7119108936716031,
+    -0.18201289933644418,
+    0.5416236510465994
+   ],
+   [
+    -1.1455611454890533,
+    -0.5095498733466307,
+    0.19834443122846182
+   ]
+  ],
+  "trades": [
+   [
+    639,
+    403,
+    165
+   ],
+   [
+    506,
+    366,
+    162
+   ],
+   [
+    532,
+    443,
+    270
+   ]
+  ]
+ },
+ "luck": {
+  "n_sims": 100,
+  "levels": [],
+  "method": "Per bar size and setups: random trades at random times, never overlapping, covering the target share of the validation window's day-session bars, every trade inside one session (closed by its last bar). Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "curves": [],
+  "text": "For every whole-percent time in market in each group's 2023\u20132024 range, 100 random runs trade 6E at random times on random days. Each group is one bar size and choice of entries. The random trades never overlap and stay inside one session, closing by its last bar. Their lengths are drawn from that group's own finalist trades, so trade counts and costs match. They are all long (the strategy is long only). They pay the same costs and use the same sizing and Sharpe math as the strategy."
+ },
+ "finalists": [],
+ "short_labels": {
+  "timeframe": "Bar",
+  "setups": "Entries",
+  "lr_length": "LR len",
+  "lr_band": "Band",
+  "tl_set": "Lines",
+  "vwap_filter": "VWAP",
+  "dn_filter": "DN 15m",
+  "ce_mult": "CE",
+  "stop": "Stop"
+ },
+ "exit_labels": [
+  [
+   "signal",
+   "signal",
+   "exit signal"
+  ],
+  [
+   "eod",
+   "close",
+   "session close"
+  ],
+  [
+   "stop",
+   "stop",
+   "stop"
+  ]
+ ],
+ "local_moves": [
+  [
+   "lr_length",
+   "LR len"
+  ],
+  [
+   "lr_band",
+   "Band"
+  ],
+  [
+   "tl_primary_len",
+   "Primary pivots"
+  ],
+  [
+   "tl_secondary_len",
+   "Secondary pivots"
+  ],
+  [
+   "ce_mult",
+   "CE"
+  ],
+  [
+   "stop_atr",
+   "Stop"
+  ]
+ ],
+ "benchmark": {
+  "label": "Holding 6E (rolled, unlevered)",
+  "dev": {
+   "net_return": -0.19321333098943738,
+   "sharpe": -0.5394472073024197,
+   "max_drawdown": -0.29576305229392896
+  },
+  "val": {
+   "net_return": -0.06600977023930776,
+   "sharpe": -0.46784228864061606,
+   "max_drawdown": -0.10057857539895143
+  }
+ },
+ "transfer_symbol": "6J",
+ "dsr": {
+  "effective_trials": 219.0,
+  "raw_trials": 2808.0
+ },
+ "assumptions": [
+  "Data: Databento CME continuous front month (6E.v.0), 1-minute bars aggregated to 5 minutes and 15 minutes. Rolls are back-adjusted so the roll gap is not treated as a price move.",
+  "Indicators see ALL-HOURS bars (the full CME session, drawn the way TradingView draws it). Trades happen only in the day session (CME FX day session 08:20-15:00 NY (former pit hours)) on NYSE trading days, and nothing is held overnight.",
+  "The regression channel and trendlines are ports of ParkF's public TradingView script, which has no buy signals: \"break above the channel\" is a close crossing its upper band, and a trendline break is a close crossing a drawn falling line. The script draws the channel on the last bar only, so it is refitted at every bar close as it would be live. Sources are in pine/SOURCES.md.",
+  "The script's and the brief's fixed settings (trendline pivots 25 and 10, Donchian 60 on 15 minutes, Chandelier 22) are reused unchanged on every market and both bar sizes.",
+  "Costs: 1 tick slippage per side (stops too) and $2.50 commission per contract per side, including the session-close exit.",
+  "Signals are decided on a bar's close and filled at the next bar's open. Stops are live inside each bar and fill at the worse of the bar's open and the stop.",
+  "Each trade uses the whole account in whole contracts with no leverage, the same as the other futures runs; the stop changes where the trade exits, not how big it is.",
+  "Sharpe uses daily mark-to-market returns (\u221a252), with idle cash earning 0%. Time in market is the share of day-session bars with an open position.",
+  "The grid and its fixed values were chosen from NQ results only; nothing from 6E shaped them.",
+  "Holdout (2025 onward) has not been run. It is a one-time final test and needs an explicit go-ahead."
+ ],
+ "source": "linreg-trendlines-backtest/runs/funnel/lt_6e_v1/ \u00b7 configs/funnel/lt_funnel_6e_v1.yaml"
+}

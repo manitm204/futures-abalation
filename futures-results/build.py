@@ -12,6 +12,9 @@
   ny open sweep/index.html         ICT NY-open liquidity sweep, fade vs continuation (../ny-open-sweep-backtest/)
   donchian breakout/index.html     intraday Donchian channel breakout on futures (../donchian-breakout-backtest/)
   ma crossover/index.html          moving-average crossover on futures, flat-by-close vs overnight (../ma-crossover-futures-backtest/)
+  trendline hedge/index.html       Trendline Hedge, video two-setup trendline strategy (../trendline-hedge-backtest/)
+  linreg trendlines/index.html     ParkF Linreg & Trendlines breakout, long only (../linreg-trendlines-backtest/)
+  fibonacci/index.html             Fibonacci retracement pullback vs placebo levels (../fibonacci-backtest/)
 
 Layout of this folder:
   data/<MARKET>/<strategy>.json   one finished run (written by each project's export script,
@@ -45,7 +48,8 @@ FAMILIES = [
      lambda run: not run["strategy_key"].startswith(("noise_band", "squeeze_breakout", "nr_breakout", "path_convexity",
                                                        "emrt_spread", "fx_fix", "drift_burst",
                                                        "month_end", "last_half_hour", "open_sweep", "fvg",
-                                                       "donchian_breakout", "ma_crossover"))),
+                                                       "donchian_breakout", "ma_crossover", "trendline_hedge",
+                                                       "linreg_trendlines", "fibonacci"))),
     ("noise-band breakout", "Noise-Band Breakout Funnels", "Noise-band breakout strategy funnels",
      lambda run: run["strategy_key"].startswith("noise_band")),
     ("bb-kc squeeze", "BB-inside-KC Squeeze Funnels", "BB-inside-KC squeeze strategy funnels",
@@ -72,6 +76,12 @@ FAMILIES = [
      lambda run: run["strategy_key"].startswith("donchian_breakout")),
     ("ma crossover", "MA Crossover Funnels", "Moving-average crossover funnels (futures)",
      lambda run: run["strategy_key"].startswith("ma_crossover")),
+    ("trendline hedge", "Trendline Hedge Funnels", "Trendline Hedge funnels (futures)",
+     lambda run: run["strategy_key"].startswith("trendline_hedge")),
+    ("linreg trendlines", "Linreg & Trendlines Funnels", "Linreg & Trendlines funnels (futures)",
+     lambda run: run["strategy_key"].startswith("linreg_trendlines")),
+    ("fibonacci", "Fibonacci Pullback Funnels", "Fibonacci retracement pullback funnels (futures)",
+     lambda run: run["strategy_key"].startswith("fibonacci")),
 ]
 
 
