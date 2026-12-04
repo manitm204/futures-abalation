@@ -1,0 +1,131 @@
+# E-mini Russell 2000 futures (CME) Fibonacci retracement pullback, v2, 15m bars: run fb_rty_v2 (fibonacci_v2, 8,400 configs).
+#
+# Specified 2026-12-03 by the user after reading RTY v1 (development AND validation): v1's RTY validation passers
+# clustered on 15m bars, pivot legs, the close trigger and level 0.618. The user asked to map the ranges around
+# that cluster before any holdout read ("we only tested 5 and 10 ... what if we include 3 and 7 ... or 13"):
+# pivot lengths 3/5/7/10/13/16/20, levels 0.5-0.75 (0.618 plus close neighbours), both triggers, the three trend
+# filters, five stops (leg origin, 0.25 leg, 1.0/1.5/2.0 ATR) and five targets (swing, 1.272/1.618/2.0 extension,
+# 2R). 15m only; session anchors dropped (0 survivors in v1). Same rules, gates, splits and costs as v1.
+#
+# CAUTION: this grid was chosen after RTY 2023-2024 results for this family were read, so v2's validation is not
+# an independent test; the 2025+ holdout (still unread) is the only clean one.
+#
+# Thresholds are fixed for the duration of a run and are hashed into every run's outputs. They are NEVER
+# adjusted to hit a survivor count; zero survivors is a valid outcome.
+version: 1
+strategy: fibonacci_v2
+symbol: RTY
+seed: 2026120303
+
+data:
+  clean_root: data/clean
+  development: {start: 2018-01-01, end: 2022-12-31}
+  validation:  {start: 2023-01-01, end: 2024-12-31}
+  # end: null -> the actual available endpoint, recorded at access time.
+  holdout:     {start: 2025-01-01, end: null}
+  timeframes: ["15min"]
+
+data_history:
+  validation_previously_used_for_selection: true
+  validation_note: >-
+    RTY 2023-2024 was used to score the Fibonacci v1 grid (17 finalists, 10 passed) and the v2 grid was designed around those validation passers. Validation is NOT independent for v2.
+  holdout_previously_inspected: false   # not for this line; see the note
+  holdout_note: >-
+    No Fibonacci metrics have been computed on RTY futures 2025+ (v1 or v2). Other families were scored on RTY 2025+ (the month-end #7 live pick among them).
+metrics:
+  return_frequency: daily          # mark-to-market equity at each session close
+  periods_per_year: 252            # Sharpe = mean/std(daily) * sqrt(252)
+  risk_free_rate_annual: 0.0
+  cash_treatment: >-
+    Idle cash earns 0% and the Sharpe excess return is measured against a 0%
+    risk-free rate, so the two assumptions are consistent.
+  drawdown_basis: daily session-close mark-to-market (understates intraday DD)
+
+execution:
+  baseline: configs/execution/futures.yaml   # $2.50/contract/side + 1 tick/side slippage, unlevered whole contracts
+
+integrity:            # stage 1
+  truncation_check_sample: 40
+  truncation_points: 3
+
+trade_count:          # stage 2 -- hard gate
+  min_completed_trades: 100
+  min_trades_per_year: 10
+  min_years_meeting_floor: 4
+
+performance:          # stage 3 -- hard gate
+  min_net_return: 0.0               # strictly greater than
+  min_sharpe: 0.75                  # annualized, daily MTM returns incl. flat days
+  max_drawdown: -0.30
+  max_drawdown_source: src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct
+
+parameter_stability:  # stage 4 -- hard gate
+  mode: local_perturbation          # gate on `local` moves below; grid neighbors are diagnostic only
+  local:
+    int_rel: 0.20                   # pivot length: x0.8 / x1.2, rounded, >= 1 bar away (session anchors have none)
+    stop_atr_abs: 0.5               # ATR stop -/+ 0.5
+    fib_level_abs: 0.03             # retracement level -/+ 0.03 of the leg
+    stop_leg_abs: 0.1               # leg stop -/+ 0.1 leg beyond the level ("origin" has no numeric move)
+    target_ext_abs: 0.1             # extension target -/+ 0.1 leg ("swing" has no numeric move)
+    target_r_abs: 0.5               # R target -/+ 0.5R
+  neighbor_mode: single_axis        # grid-neighbor diagnostic
+  min_frac_profitable: 0.70         # of the local moves, share with dev net return > 0
+  min_median_sharpe: 0.50           # median dev Sharpe of the local moves
+  prescreen:                        # big grids: fixed before the run, like every gate
+    max_configs: 3000               # if more than this many pass stage 3, cluster them first (stage-6 rules)
+    per_cluster: 3                  # and send only the best 3 per cluster by dev Sharpe into stage 4
+  perturbation:                     # diagnostic only, never a gate
+    n_per_config: 20
+    integer_rel_step: 0.15          # pivot length
+    float_rel_step: 0.10            # level, leg / ATR stop, extension / R target (relative)
+
+time_stability:       # stage 5 -- light hard gate + diagnostics
+  min_profitable_years: 3
+  top_trades_k: 5
+  top_trades_frac: 0.05
+
+dedup:                # stage 6
+  corr_threshold: 0.80
+  return_basis: monthly
+  linkage: complete
+  reps_per_cluster: 2               # best 2 per cluster; a single-member cluster keeps its 1
+
+execution_stress:     # stage 7
+  gate_cost_multiplier: 1.5         # hard gate: positive dev net return
+  diagnostic_cost_multipliers: [2.0]
+  entry_delay_bars: 1
+  missed_entry_frac: 0.10
+  missed_entry_sims: 100
+  breakeven_max_multiplier: 25.0
+
+validation:           # stage 8 -- hard gate (frozen representatives only)
+  min_net_return: 0.0
+  min_sharpe: 0.30
+  max_drawdown: -0.30
+  min_completed_trades: 40          # project default from 2026-10-22
+
+confidence:           # stage 9 -- diagnostics only
+  dsr_threshold: 0.95
+  dsr_calibration_verified: false
+  effective_trials_method: li_ji
+  serial_dependence: lag1_effective_n
+  transfer_symbol: ES                # unchanged rules, development period only
+
+holdout:              # stage 10 -- explicit `final-test` command only
+  acceptance:
+    min_net_return: 0.0
+    min_sharpe: 0.0
+    max_drawdown: -0.30
+    min_completed_trades: null
+
+# Earlier, related searches. These count toward the DSR "known prior" sensitivity only.
+research_history:
+  - name: "fibonacci v1 (NQ, RTY; 5m/15m, pivot5/10 + session anchors, 9 levels)"
+    n_configs: 10368
+    note: "This family on NQ and RTY; dev and validation results seen (NQ 4/34 weak, RTY 10/17 with the 15m 0.618 close cluster)."
+  - name: "ny open sweep (NQ 210 picks; ICT sweep, the OTE layer's first half)"
+    n_configs: 210
+    note: "Sweep-reversal cousin on the same futures data; results seen (picks failed to transfer to ES/YM/RTY)."
+  - name: "linreg & trendlines (GC/NQ/ES/6E/CL/YM/RTY v1)"
+    n_configs: 19656
+    note: "Intraday trend cousin; results seen (NQ/ES/YM holdout picks partly passed)."

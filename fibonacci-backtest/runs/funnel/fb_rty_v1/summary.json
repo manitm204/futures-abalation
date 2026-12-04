@@ -1,0 +1,404 @@
+{
+  "data_access": {
+    "actual_last_session": "2022-12-30",
+    "command": "develop",
+    "experiment_id": "fb_rty_v1",
+    "first_session": "2018-01-02",
+    "manifest_sha256": null,
+    "n_partitions": 60,
+    "partition_fingerprint": "3a742f2c8e9ad631",
+    "phase": "development",
+    "phase_end": "2022-12-31",
+    "rows": 1658680,
+    "symbol": "RTY"
+  },
+  "data_history": {
+    "holdout_note": "No Fibonacci metrics have been computed on RTY futures 2025+. Other families were scored on RTY 2025+ (the month-end #7 live pick among them), so the researcher has seen how that period treated RTY.",
+    "holdout_previously_inspected": false,
+    "validation_note": "No Fibonacci config has been scored on RTY futures. RTY 2023-2024 gated other families (MA crossover v1, Donchian v2, Linreg & Trendlines v1, mean reversion, squeeze, month end and more), and the researcher has read those results. Run alongside NQ with the same grid; no NQ Fibonacci result shaped it. Treated as used for selection.",
+    "validation_previously_used_for_selection": true
+  },
+  "dsr": {
+    "calibration_verified": false,
+    "effective_trials": {
+      "li_ji": 616.000000000001,
+      "n_components_95": 241,
+      "n_series": 5172,
+      "participation_ratio": 41.430669924301945,
+      "rank_bound_T": 1259
+    },
+    "n_configs_with_defined_sharpe": 5172,
+    "primary_method": "li_ji",
+    "research_history": [
+      {
+        "n_configs": 210,
+        "name": "ny open sweep (NQ 210 picks; ICT sweep, the OTE layer's first half)",
+        "note": "Sweep-reversal cousin on the same futures data; results seen (picks failed to transfer to ES/YM/RTY)."
+      },
+      {
+        "n_configs": 19656,
+        "name": "linreg & trendlines (GC/NQ/ES/6E/CL/YM/RTY v1)",
+        "note": "Intraday trend cousin; results seen (NQ/ES/YM holdout picks partly passed)."
+      }
+    ],
+    "serial_dependence": "lag1_effective_n",
+    "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+    "trial_count_options": {
+      "li_ji": 616.000000000001,
+      "participation_ratio": 41.430669924301945,
+      "raw": 5184.0,
+      "raw_plus_known_prior": 25050.0
+    },
+    "unresolved": [
+      "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+      "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+      "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+      "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+    ],
+    "variance_of_trial_sharpes_per_period": 0.0008859267024633994
+  },
+  "elapsed_s": 1250.3,
+  "experiment_id": "fb_rty_v1",
+  "frozen_manifest_sha256": "7f6eda211f557b0db3f43c463756acdc3460e8ed1c29f0890aa089e849400ff8",
+  "instrument_type": "futures",
+  "integrity": {
+    "checks_per_config": [
+      "trades_differ_from_reference",
+      "entry_not_at_level",
+      "entry_without_trend",
+      "entry_outside_window",
+      "entry_fill_better_than_rule",
+      "stop_not_per_rule",
+      "target_not_per_rule",
+      "stop_exit_without_touch",
+      "stop_fill_better_than_rule",
+      "target_exit_without_touch",
+      "target_fill_better_than_rule",
+      "eod_exit_not_at_session_close",
+      "exit_before_entry",
+      "position_held_overnight",
+      "overlapping_positions",
+      "position_exceeds_equity",
+      "forced_close_not_final_trade",
+      "commission_below_minimum"
+    ],
+    "cut_fractions": [
+      0.3,
+      0.6000000000000001,
+      0.9
+    ],
+    "failures": {},
+    "truncation_sample": 40
+  },
+  "mode": "development_only",
+  "n_configs": 5184,
+  "n_frozen_candidates": 17,
+  "provenance": {
+    "available_data_endpoint_per_manifest": {
+      "ES": "2026-10-16",
+      "RTY": "2026-10-16"
+    },
+    "config_path": "configs/funnel/fb_funnel_rty_v1.yaml",
+    "config_sha256": "edb3109521dd26e0a8a8cb13be9d3cf79e26361eb227dde4e5e6165e2e7aacfe",
+    "created_at": "2026-12-03T23:40:33.131576+00:00",
+    "data_manifests": {
+      "ES": {
+        "actual_coverage_end": "2026-10-16",
+        "actual_coverage_start": "2018-01-02",
+        "adjustment_status": "back_adjusted_difference",
+        "cleaning_version": "1.0.0",
+        "download_timestamp": "2026-10-19T17:34:44.225120+00:00",
+        "provider": "databento",
+        "row_count": 3099325,
+        "schema_version": "1.0.0"
+      },
+      "RTY": {
+        "actual_coverage_end": "2026-10-16",
+        "actual_coverage_start": "2018-01-02",
+        "adjustment_status": "back_adjusted_difference",
+        "cleaning_version": "1.0.0",
+        "download_timestamp": "2026-10-19T17:34:44.225120+00:00",
+        "provider": "databento",
+        "row_count": 2959762,
+        "schema_version": "1.0.0"
+      }
+    },
+    "git_commit": "b787b43e4447a34d0a2c290993c37e42faefef3d",
+    "git_diff_sha256": "eec855afe3fdbd42dcd06391d82908d5fc837eeaf4eef17d056a1a97e815d7ef",
+    "git_dirty": true,
+    "seed": 2026120302
+  },
+  "rejection_reason_counts": {
+    "s2:hard_reject:completed_trades": 1378,
+    "s2:hard_reject:years_with_>=10_trades": 1068,
+    "s3:hard_reject:max_drawdown": 161,
+    "s3:hard_reject:net_return": 2830,
+    "s3:hard_reject:sharpe": 3785,
+    "s4:hard_reject:local_median_sharpe": 3
+  },
+  "survivor_table": [
+    {
+      "evaluated": 5184,
+      "kind": "universe",
+      "passed": 5184,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 100.0,
+      "stage": "0 universe"
+    },
+    {
+      "evaluated": 5184,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 5184,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 100.0,
+      "stage": "1 backtest integrity",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 5184,
+      "hard_reject": 1378,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 3806,
+      "pct_of_previous": 73.41820987654322,
+      "pct_of_universe": 73.41820987654322,
+      "stage": "2 trade count & coverage",
+      "with_warnings": 2409
+    },
+    {
+      "evaluated": 3806,
+      "hard_reject": 3785,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 21,
+      "pct_of_previous": 0.5517603783499737,
+      "pct_of_universe": 0.4050925925925926,
+      "stage": "3 performance & risk",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 21,
+      "hard_reject": 3,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 18,
+      "pct_of_previous": 85.71428571428571,
+      "pct_of_universe": 0.3472222222222222,
+      "stage": "4 parameter stability",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": 18,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 18,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 0.3472222222222222,
+      "stage": "5 time stability",
+      "with_warnings": 16
+    },
+    {
+      "deduplicated": 1,
+      "evaluated": 18,
+      "kind": "dedup",
+      "n_clusters": 11,
+      "note": "best 2 per cluster",
+      "passed": 17,
+      "pct_of_previous": 94.44444444444444,
+      "pct_of_universe": 0.3279320987654321,
+      "stage": "6 deduplication"
+    },
+    {
+      "evaluated": 17,
+      "hard_reject": 0,
+      "insufficient_evidence": 0,
+      "kind": "hard_gate",
+      "passed": 17,
+      "pct_of_previous": 100.0,
+      "pct_of_universe": 0.3279320987654321,
+      "stage": "7 execution stress",
+      "with_warnings": 0
+    },
+    {
+      "evaluated": null,
+      "kind": "hard_gate",
+      "note": "not run in `develop`; run the `validate` command on the frozen manifest",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "8 frozen validation"
+    },
+    {
+      "evaluated": 17,
+      "kind": "diagnostic_only",
+      "note": "diagnostic only: unverified: 17",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "9 DSR / transfer"
+    },
+    {
+      "evaluated": null,
+      "kind": "explicit_command",
+      "note": "not run; `final-test` command only",
+      "passed": null,
+      "pct_of_previous": null,
+      "pct_of_universe": null,
+      "stage": "10 final holdout"
+    }
+  ],
+  "symbol": "RTY",
+  "thresholds": {
+    "confidence": {
+      "dsr_calibration_verified": false,
+      "dsr_threshold": 0.95,
+      "effective_trials_method": "li_ji",
+      "serial_dependence": "lag1_effective_n",
+      "transfer_symbol": "ES"
+    },
+    "data": {
+      "clean_root": "data/clean",
+      "development": {
+        "end": "2022-12-31",
+        "start": "2018-01-01"
+      },
+      "holdout": {
+        "end": null,
+        "start": "2025-01-01"
+      },
+      "timeframes": [
+        "5min",
+        "15min"
+      ],
+      "validation": {
+        "end": "2024-12-31",
+        "start": "2023-01-01"
+      }
+    },
+    "data_history": {
+      "holdout_note": "No Fibonacci metrics have been computed on RTY futures 2025+. Other families were scored on RTY 2025+ (the month-end #7 live pick among them), so the researcher has seen how that period treated RTY.",
+      "holdout_previously_inspected": false,
+      "validation_note": "No Fibonacci config has been scored on RTY futures. RTY 2023-2024 gated other families (MA crossover v1, Donchian v2, Linreg & Trendlines v1, mean reversion, squeeze, month end and more), and the researcher has read those results. Run alongside NQ with the same grid; no NQ Fibonacci result shaped it. Treated as used for selection.",
+      "validation_previously_used_for_selection": true
+    },
+    "dedup": {
+      "corr_threshold": 0.8,
+      "linkage": "complete",
+      "reps_per_cluster": 2,
+      "return_basis": "monthly"
+    },
+    "execution": {
+      "baseline": "configs/execution/futures.yaml"
+    },
+    "execution_stress": {
+      "breakeven_max_multiplier": 25.0,
+      "diagnostic_cost_multipliers": [
+        2.0
+      ],
+      "entry_delay_bars": 1,
+      "gate_cost_multiplier": 1.5,
+      "missed_entry_frac": 0.1,
+      "missed_entry_sims": 100
+    },
+    "holdout": {
+      "acceptance": {
+        "max_drawdown": -0.3,
+        "min_completed_trades": null,
+        "min_net_return": 0.0,
+        "min_sharpe": 0.0
+      }
+    },
+    "integrity": {
+      "truncation_check_sample": 40,
+      "truncation_points": 3
+    },
+    "metrics": {
+      "cash_treatment": "Idle cash earns 0% and the Sharpe excess return is measured against a 0% risk-free rate, so the two assumptions are consistent.",
+      "drawdown_basis": "daily session-close mark-to-market (understates intraday DD)",
+      "periods_per_year": 252,
+      "return_frequency": "daily",
+      "risk_free_rate_annual": 0.0
+    },
+    "parameter_stability": {
+      "local": {
+        "adx_abs": null,
+        "band_mult_abs": null,
+        "buffer_atr_abs": null,
+        "ce_mult_abs": null,
+        "cutoff_abs": null,
+        "entry_z_abs": null,
+        "exit_z_abs": null,
+        "fib_level_abs": 0.03,
+        "int_rel": 0.2,
+        "kc_mult_abs": null,
+        "lr_band_abs": null,
+        "max_range_atr_abs": null,
+        "min_box_atr_abs": null,
+        "pivot_abs": null,
+        "sep_atr_abs": null,
+        "slope_rel": null,
+        "stop_atr_abs": 0.5,
+        "stop_leg_abs": 0.1,
+        "target_ext_abs": 0.1,
+        "target_r_abs": 0.5,
+        "vol_mult_abs": null
+      },
+      "min_frac_profitable": 0.7,
+      "min_median_sharpe": 0.5,
+      "mode": "local_perturbation",
+      "neighbor_mode": "single_axis",
+      "perturbation": {
+        "float_rel_step": 0.1,
+        "integer_rel_step": 0.15,
+        "n_per_config": 20,
+        "z_abs": null
+      },
+      "prescreen": {
+        "max_configs": 3000,
+        "per_cluster": 3
+      }
+    },
+    "performance": {
+      "max_drawdown": -0.3,
+      "max_drawdown_source": "src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct",
+      "min_net_return": 0.0,
+      "min_sharpe": 0.75
+    },
+    "research_history": [
+      {
+        "n_configs": 210,
+        "name": "ny open sweep (NQ 210 picks; ICT sweep, the OTE layer's first half)",
+        "note": "Sweep-reversal cousin on the same futures data; results seen (picks failed to transfer to ES/YM/RTY)."
+      },
+      {
+        "n_configs": 19656,
+        "name": "linreg & trendlines (GC/NQ/ES/6E/CL/YM/RTY v1)",
+        "note": "Intraday trend cousin; results seen (NQ/ES/YM holdout picks partly passed)."
+      }
+    ],
+    "seed": 2026120302,
+    "strategy": "fibonacci_v1",
+    "symbol": "RTY",
+    "time_stability": {
+      "min_profitable_years": 3,
+      "top_trades_frac": 0.05,
+      "top_trades_k": 5
+    },
+    "trade_count": {
+      "min_completed_trades": 100,
+      "min_trades_per_year": 10,
+      "min_years_meeting_floor": 4
+    },
+    "validation": {
+      "max_drawdown": -0.3,
+      "min_completed_trades": 40,
+      "min_net_return": 0.0,
+      "min_sharpe": 0.3
+    },
+    "version": 1
+  },
+  "transfer_symbol": "ES"
+}

@@ -1,0 +1,88 @@
+{
+  "curves": {
+    "15min|pivot16": [
+      {
+        "actual_exposure": 0.03995227832512315,
+        "exposure_pct": 4,
+        "frac_profitable": 0.38,
+        "mean_return": -0.005939600000000002,
+        "mean_sharpe": -0.2173159106292293,
+        "mean_trades": 48.96,
+        "median_return": -0.009510000000000018,
+        "median_sharpe": -0.30223820068200236,
+        "p10_return": -0.029907000000000006,
+        "p10_sharpe": -1.0255787353214816,
+        "p90_return": 0.02318349999999992,
+        "p90_sharpe": 0.7720203743455581
+      }
+    ]
+  },
+  "data_access": {
+    "actual_last_session": "2024-12-31",
+    "command": "random_benchmark",
+    "experiment_id": "fb_ym_v3",
+    "first_session": "2018-01-02",
+    "manifest_sha256": null,
+    "n_partitions": 84,
+    "partition_fingerprint": "5d7aa779a3e5513a",
+    "phase": "validation",
+    "phase_end": "2024-12-31",
+    "rows": 2450298,
+    "symbol": "YM"
+  },
+  "experiment_id": "fb_ym_v3",
+  "finalists": [
+    {
+      "anchor": "pivot16",
+      "config_id": "cfg_8428e00efd16108e48b3",
+      "dev_order": 1,
+      "exposure": 0.040332512315270935,
+      "exposure_level": 4,
+      "group": "15min|pivot16",
+      "luck_pct_return": 0.92,
+      "luck_pct_sharpe": 0.88,
+      "net_return": 0.026227424419437595,
+      "sharpe": 0.7426824901126691,
+      "status": "pass",
+      "timeframe": "15min"
+    },
+    {
+      "anchor": "pivot16",
+      "config_id": "cfg_ce445bbe8675ca2b971d",
+      "dev_order": 2,
+      "exposure": 0.04495073891625616,
+      "exposure_level": 4,
+      "group": "15min|pivot16",
+      "luck_pct_return": 0.82,
+      "luck_pct_sharpe": 0.83,
+      "net_return": 0.01587617730424773,
+      "sharpe": 0.4559706848836572,
+      "status": "pass",
+      "timeframe": "15min"
+    }
+  ],
+  "group_levels": {
+    "15min|pivot16": [
+      4
+    ]
+  },
+  "groups": {
+    "15min|pivot16": {
+      "anchor": "pivot16",
+      "mean_trade_bars": 10.653846153846153,
+      "median_trade_bars": 8.5,
+      "n_pool_trades": 104,
+      "p_long": 0.4230769230769231,
+      "timeframe": "15min"
+    }
+  },
+  "levels": [
+    4
+  ],
+  "method": "Per bar size and anchor: random trades at random times, never overlapping, covering the target share of the validation window's day-session bars, every trade inside one session (closed by its last bar). Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "n_sims": 100,
+  "window": [
+    "2023-01-01",
+    "2024-12-31"
+  ]
+}

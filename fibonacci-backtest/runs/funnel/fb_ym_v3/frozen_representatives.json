@@ -1,0 +1,117 @@
+{
+  "acceptance_holdout": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": null,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.0
+  },
+  "acceptance_validation": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": 40,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.3
+  },
+  "candidates": [
+    {
+      "cluster": 0,
+      "config_id": "cfg_8428e00efd16108e48b3",
+      "dev_net_return": 0.13542662526261284,
+      "dev_order": 1,
+      "dev_sharpe": 0.9217401921251579,
+      "n_profitable_years": 5,
+      "neighbor_median_sharpe": 0.588071282011948,
+      "params": {
+        "anchor": "pivot16",
+        "level": 0.75,
+        "stop": "atr2.0",
+        "symbol": "YM",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "vwap",
+        "trigger": "close"
+      },
+      "stability_median_sharpe": 0.719043974300942
+    },
+    {
+      "cluster": 0,
+      "config_id": "cfg_ce445bbe8675ca2b971d",
+      "dev_net_return": 0.13134413000000045,
+      "dev_order": 2,
+      "dev_sharpe": 0.8906955214887834,
+      "n_profitable_years": 5,
+      "neighbor_median_sharpe": 0.4906548749130192,
+      "params": {
+        "anchor": "pivot16",
+        "level": 0.75,
+        "stop": "leg0.25",
+        "symbol": "YM",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "vwap",
+        "trigger": "close"
+      },
+      "stability_median_sharpe": 0.7109329411984293
+    }
+  ],
+  "code_version": "b787b43e4447a34d0a2c290993c37e42faefef3d",
+  "config_sha256": "d8e83d6e377d55c7248dc478476843fd8a9d2788c473351ba5b4e6aebced1b93",
+  "data_windows": {
+    "clean_root": "data/clean",
+    "development": {
+      "end": "2022-12-31",
+      "start": "2018-01-01"
+    },
+    "holdout": {
+      "end": null,
+      "start": "2025-01-01"
+    },
+    "timeframes": [
+      "15min"
+    ],
+    "validation": {
+      "end": "2024-12-31",
+      "start": "2023-01-01"
+    }
+  },
+  "experiment_id": "fb_ym_v3",
+  "frozen_at": "2026-12-04T01:05:07.010678+00:00",
+  "git_diff_sha256": "eec855afe3fdbd42dcd06391d82908d5fc837eeaf4eef17d056a1a97e815d7ef",
+  "git_dirty": true,
+  "seed": 2026120413,
+  "selection_rules": {
+    "gates": [
+      "1 integrity",
+      "2 trade count",
+      "3 performance & risk",
+      "4 parameter stability",
+      "5 time stability",
+      "6 dedup (complete linkage, best 2 per cluster)",
+      "7 execution stress"
+    ],
+    "ordering": "median stage-4 Sharpe (local_perturbation) desc, profitable dev years desc, dev Sharpe desc, config_id asc",
+    "validation_is_not_used_for_ranking": true
+  },
+  "sizing_and_costs": {
+    "allow_overlapping_trades": false,
+    "allow_pyramiding": false,
+    "allow_short": false,
+    "commission_minimum": 0.0,
+    "commission_per_contract": 2.5,
+    "commission_per_share": 0.0,
+    "extended_hours_slippage_multiplier": 1.0,
+    "fractional_shares": false,
+    "include_sec_finra_fees": false,
+    "instrument_type": "futures",
+    "intrabar_collision_mode": "stop_first",
+    "leverage": 1.0,
+    "max_open_positions_per_symbol": 1,
+    "risk_per_trade_pct": 0.0025,
+    "slippage_bps_limit_adverse": 0.0,
+    "slippage_bps_market": 0.0,
+    "slippage_bps_stop": 0.0,
+    "slippage_ticks_market": 1.0,
+    "slippage_ticks_stop": 1.0,
+    "starting_equity": 1000000.0
+  },
+  "symbol": "YM"
+}

@@ -1,0 +1,86 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge, MA and Linreg & Trendlines picks, fixed before the holdout read."
+  },
+  "config_sha256": "f52aa9c43c1d2f3cfb036665fcfc8335851f57b1ead16da0ead3721020f1f8a6",
+  "created_at": "2026-12-04T00:43:38+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "fb_rty_v2",
+  "picks": [
+    {
+      "config_id": "cfg_b51d9169adb32f925045",
+      "dev_order": 18,
+      "evidence": {
+        "be": 8.613462153251387,
+        "dev_sr": 0.9897379665825304,
+        "dsr": 0.18630548585288703,
+        "loc_med": 0.8578823848489862,
+        "loc_min": 0.04624184716903025,
+        "nb": 0.46342217383958795,
+        "val_dd": -0.028252119494625694,
+        "val_luck": 1.0,
+        "val_n": 65,
+        "val_pf": 2.2928114790214917,
+        "val_ret": 0.11810651808829631,
+        "val_sr": 1.7573698495687327,
+        "worst_yr": 0.011748437107622633,
+        "xfer": -0.7522432556920883
+      },
+      "group": 5,
+      "params": {
+        "anchor": "pivot5",
+        "level": 0.6,
+        "stop": "leg0.25",
+        "symbol": "RTY",
+        "target": "ext2.0",
+        "timeframe": "15min",
+        "trend": "vwap",
+        "trigger": "close"
+      },
+      "rank": 1,
+      "score": 0.6794871794871796
+    },
+    {
+      "config_id": "cfg_81f5300346ccf76caf03",
+      "dev_order": 50,
+      "evidence": {
+        "be": 6.726078352840393,
+        "dev_sr": 0.8977338033624722,
+        "dsr": 0.13722775385273434,
+        "loc_med": 0.7264241324811973,
+        "loc_min": 0.28349674676433434,
+        "nb": 0.8246296882096598,
+        "val_dd": -0.03577245888364977,
+        "val_luck": 1.0,
+        "val_n": 77,
+        "val_pf": 1.8802392933857934,
+        "val_ret": 0.09180299353929522,
+        "val_sr": 1.483821944569148,
+        "worst_yr": -0.026784737369123457,
+        "xfer": 0.03703954410931665
+      },
+      "group": 4,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.618,
+        "stop": "atr1.5",
+        "symbol": "RTY",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "none",
+        "trigger": "close"
+      },
+      "rank": 2,
+      "score": 0.6762820512820512
+    }
+  ],
+  "request": "user 2026-12-04: holistic review of all data and tests, best 2 RTY Fibonacci strategies, test them on the holdout",
+  "rule": "Pool = the 41 validation passers; floors = beats >= 90% of random entries on validation and every stage-4 local move profitable on dev (27 left); score = mean percentile rank of dev_sr, val_sr, val_pf, val_luck, loc_med, loc_min, nb, be, xfer, dsr, worst_yr, val_n (xfer = transfer Sharpe on ES, dev period); picks = best 2 by score from different stage-6 duplicate groups.",
+  "selection_manifest_sha256": "b3d4949dd5459ff0470967f2e7a5d8f77e48c78531d99247c2ad36aed8d4a7ed",
+  "symbol": "RTY"
+}

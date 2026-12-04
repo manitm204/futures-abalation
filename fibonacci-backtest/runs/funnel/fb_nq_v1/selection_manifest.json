@@ -1,0 +1,421 @@
+{
+  "acceptance_holdout": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": null,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.0
+  },
+  "acceptance_validation": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": 40,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.3
+  },
+  "candidates": [
+    {
+      "cluster": 6,
+      "config_id": "cfg_31ba60825c870a2256b1",
+      "dev_net_return": 0.24585110783903064,
+      "dev_order": 1,
+      "dev_sharpe": 1.148630681547463,
+      "n_profitable_years": 4,
+      "neighbor_median_sharpe": 0.9635101209095542,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.66,
+        "stop": "atr1.5",
+        "symbol": "NQ",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "vwap",
+        "trigger": "limit"
+      },
+      "stability_median_sharpe": 1.0581999054065099
+    },
+    {
+      "cluster": 14,
+      "config_id": "cfg_ba282dbcc0db567bfb37",
+      "dev_net_return": 0.15813325016273416,
+      "dev_order": 7,
+      "dev_sharpe": 0.9535429305277383,
+      "n_profitable_years": 3,
+      "neighbor_median_sharpe": 1.0678502032719415,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.705,
+        "stop": "atr1.5",
+        "symbol": "NQ",
+        "target": "ext1.272",
+        "timeframe": "15min",
+        "trend": "vwap",
+        "trigger": "limit"
+      },
+      "stability_median_sharpe": 0.9386849404326372
+    },
+    {
+      "cluster": 0,
+      "config_id": "cfg_b1a96a657c9e52cc7d8d",
+      "dev_net_return": 0.17406992883243277,
+      "dev_order": 9,
+      "dev_sharpe": 0.9336292989605293,
+      "n_profitable_years": 3,
+      "neighbor_median_sharpe": 1.0847678015853406,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.705,
+        "stop": "atr1.5",
+        "symbol": "NQ",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "vwap",
+        "trigger": "limit"
+      },
+      "stability_median_sharpe": 0.891756379809044
+    },
+    {
+      "cluster": 19,
+      "config_id": "cfg_e34dd1008b3e5c752832",
+      "dev_net_return": 0.2646228054383388,
+      "dev_order": 30,
+      "dev_sharpe": 0.8499431766546721,
+      "n_profitable_years": 4,
+      "neighbor_median_sharpe": 0.31070079277215384,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.73,
+        "stop": "atr1.5",
+        "symbol": "NQ",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "none",
+        "trigger": "limit"
+      },
+      "stability_median_sharpe": 0.6344045440283546
+    }
+  ],
+  "code_version": "b787b43e4447a34d0a2c290993c37e42faefef3d",
+  "config_sha256": "7d00f3ff85c0b8b649e6ee75757d84be12ccccdf8e456a13bf136682b117873e",
+  "data_windows": {
+    "clean_root": "data/clean",
+    "development": {
+      "end": "2022-12-31",
+      "start": "2018-01-01"
+    },
+    "holdout": {
+      "end": null,
+      "start": "2025-01-01"
+    },
+    "timeframes": [
+      "5min",
+      "15min"
+    ],
+    "validation": {
+      "end": "2024-12-31",
+      "start": "2023-01-01"
+    }
+  },
+  "experiment_id": "fb_nq_v1",
+  "frozen_at": "2026-12-03T23:38:49.796925+00:00",
+  "frozen_manifest_sha256": "d54fc1da30826734b80fa8d1db76168cce1e1f5cbfda369fce959702f5eaaac1",
+  "git_diff_sha256": "eec855afe3fdbd42dcd06391d82908d5fc837eeaf4eef17d056a1a97e815d7ef",
+  "git_dirty": true,
+  "seed": 2026120301,
+  "selection_rules": {
+    "gates": [
+      "1 integrity",
+      "2 trade count",
+      "3 performance & risk",
+      "4 parameter stability",
+      "5 time stability",
+      "6 dedup (complete linkage, best 2 per cluster)",
+      "7 execution stress"
+    ],
+    "ordering": "median stage-4 Sharpe (local_perturbation) desc, profitable dev years desc, dev Sharpe desc, config_id asc",
+    "validation_is_not_used_for_ranking": true
+  },
+  "sizing_and_costs": {
+    "allow_overlapping_trades": false,
+    "allow_pyramiding": false,
+    "allow_short": false,
+    "commission_minimum": 0.0,
+    "commission_per_contract": 2.5,
+    "commission_per_share": 0.0,
+    "extended_hours_slippage_multiplier": 1.0,
+    "fractional_shares": false,
+    "include_sec_finra_fees": false,
+    "instrument_type": "futures",
+    "intrabar_collision_mode": "stop_first",
+    "leverage": 1.0,
+    "max_open_positions_per_symbol": 1,
+    "risk_per_trade_pct": 0.0025,
+    "slippage_bps_limit_adverse": 0.0,
+    "slippage_bps_market": 0.0,
+    "slippage_bps_stop": 0.0,
+    "slippage_ticks_market": 1.0,
+    "slippage_ticks_stop": 1.0,
+    "starting_equity": 1000000.0
+  },
+  "symbol": "NQ",
+  "validated_at": "2026-12-03T23:39:50.226306+00:00",
+  "validation_summary": [
+    {
+      "config_id": "cfg_31ba60825c870a2256b1",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_333a3a7fb18b393f1190",
+      "reasons": [
+        "sharpe 0.168 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_bae492bcd2aaeab58457",
+      "reasons": [
+        "net_return -0.0256 <= 0.0",
+        "sharpe -0.461 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f470b5fe629d5fcdfa8a",
+      "reasons": [
+        "net_return -0.0334 <= 0.0",
+        "sharpe -0.550 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_56de228429a925978bfe",
+      "reasons": [
+        "net_return -0.0341 <= 0.0",
+        "sharpe -0.630 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_17ca28f057657de939be",
+      "reasons": [
+        "net_return -0.0207 <= 0.0",
+        "sharpe -0.359 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ba282dbcc0db567bfb37",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_9b2079b0f128fda0d875",
+      "reasons": [
+        "net_return -0.0070 <= 0.0",
+        "sharpe -0.072 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_b1a96a657c9e52cc7d8d",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_7756960addd350731fc8",
+      "reasons": [
+        "sharpe 0.124 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_3e8b6de40e94cd6a1ea7",
+      "reasons": [
+        "net_return -0.0339 <= 0.0",
+        "sharpe -0.654 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_95d746090e457695b4e0",
+      "reasons": [
+        "net_return -0.0055 <= 0.0",
+        "sharpe -0.053 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_724e233ff10d16783938",
+      "reasons": [
+        "net_return -0.0096 <= 0.0",
+        "sharpe -0.146 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c97b7b6efd309dac0064",
+      "reasons": [
+        "net_return -0.0051 <= 0.0",
+        "sharpe -0.124 < 0.3",
+        "completed_trades 39 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7b7c3e6c845549f0bfd4",
+      "reasons": [
+        "net_return -0.0198 <= 0.0",
+        "sharpe -0.641 < 0.3",
+        "completed_trades 39 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_810b42017fa8daf263df",
+      "reasons": [
+        "net_return -0.0001 <= 0.0",
+        "sharpe 0.008 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_04e2fe7ef598cab1fa11",
+      "reasons": [
+        "sharpe 0.236 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_0c8d34d402682e3948cf",
+      "reasons": [
+        "net_return -0.0242 <= 0.0",
+        "sharpe -0.978 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_0d5a1f27c9c25c6276fa",
+      "reasons": [
+        "net_return -0.0073 <= 0.0",
+        "sharpe -0.245 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7e9bda2366ff22b36319",
+      "reasons": [
+        "sharpe 0.021 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c1b5f37dce7cd6b324de",
+      "reasons": [
+        "net_return -0.0022 <= 0.0",
+        "sharpe -0.037 < 0.3",
+        "completed_trades 39 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a4e98e0774062be84692",
+      "reasons": [
+        "net_return -0.0215 <= 0.0",
+        "sharpe -0.855 < 0.3",
+        "completed_trades 38 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ccaead576ce5d9c0f5cc",
+      "reasons": [
+        "sharpe 0.237 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_bb3f7eb315b1d22ec4aa",
+      "reasons": [
+        "net_return -0.0041 <= 0.0",
+        "sharpe -0.032 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_48cf4ada191f756c9039",
+      "reasons": [
+        "net_return -0.0208 <= 0.0",
+        "sharpe -0.693 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c7e7f2e94ac1bfac0e6a",
+      "reasons": [
+        "net_return -0.0043 <= 0.0",
+        "sharpe -0.203 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_08ad5a31ad0a05a90ea0",
+      "reasons": [
+        "net_return -0.0367 <= 0.0",
+        "sharpe -0.503 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9304333ab763d5b0367e",
+      "reasons": [
+        "net_return -0.0110 <= 0.0",
+        "sharpe -0.310 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_6c387defdf77475d828e",
+      "reasons": [
+        "net_return -0.0069 <= 0.0",
+        "sharpe -0.194 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_e34dd1008b3e5c752832",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_72a65f607951968c2b64",
+      "reasons": [
+        "sharpe 0.178 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_74c87fd880f983cf595d",
+      "reasons": [
+        "net_return -0.0173 <= 0.0",
+        "sharpe -0.557 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9c78ecb825a651714820",
+      "reasons": [
+        "sharpe 0.269 < 0.3",
+        "completed_trades 35 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a3be41421d0125c4abac",
+      "reasons": [
+        "net_return -0.0037 <= 0.0",
+        "sharpe -0.075 < 0.3"
+      ],
+      "status": "hard_reject"
+    }
+  ]
+}

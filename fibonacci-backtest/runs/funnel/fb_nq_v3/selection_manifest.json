@@ -1,0 +1,557 @@
+{
+  "acceptance_holdout": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": null,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.0
+  },
+  "acceptance_validation": {
+    "max_drawdown": -0.3,
+    "min_completed_trades": 40,
+    "min_net_return": 0.0,
+    "min_sharpe": 0.3
+  },
+  "candidates": [
+    {
+      "cluster": 9,
+      "config_id": "cfg_9e2e402f36d88e8e18e3",
+      "dev_net_return": 0.1665624981604763,
+      "dev_order": 30,
+      "dev_sharpe": 0.9863288592141268,
+      "n_profitable_years": 5,
+      "neighbor_median_sharpe": 0.7969264865863486,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.6,
+        "stop": "atr1.5",
+        "symbol": "NQ",
+        "target": "ext2.0",
+        "timeframe": "15min",
+        "trend": "ema200",
+        "trigger": "close"
+      },
+      "stability_median_sharpe": 0.787625778169297
+    },
+    {
+      "cluster": 9,
+      "config_id": "cfg_2f353e026e19973bfd5e",
+      "dev_net_return": 0.1597655748494382,
+      "dev_order": 33,
+      "dev_sharpe": 0.9923687988903684,
+      "n_profitable_years": 4,
+      "neighbor_median_sharpe": 0.7552887236468766,
+      "params": {
+        "anchor": "pivot10",
+        "level": 0.6,
+        "stop": "atr1.5",
+        "symbol": "NQ",
+        "target": "ext1.618",
+        "timeframe": "15min",
+        "trend": "ema200",
+        "trigger": "close"
+      },
+      "stability_median_sharpe": 0.7755787179386506
+    }
+  ],
+  "code_version": "b787b43e4447a34d0a2c290993c37e42faefef3d",
+  "config_sha256": "d6166acccf691e6902a69c4f0316e0ae29906eadde9e61d4900a95ae183ad642",
+  "data_windows": {
+    "clean_root": "data/clean",
+    "development": {
+      "end": "2022-12-31",
+      "start": "2018-01-01"
+    },
+    "holdout": {
+      "end": null,
+      "start": "2025-01-01"
+    },
+    "timeframes": [
+      "15min"
+    ],
+    "validation": {
+      "end": "2024-12-31",
+      "start": "2023-01-01"
+    }
+  },
+  "experiment_id": "fb_nq_v3",
+  "frozen_at": "2026-12-04T01:00:35.435599+00:00",
+  "frozen_manifest_sha256": "8716b53b9a5ba6b7bf42aa37f9aec96314abb0fecedd4f876fd047fb0e4404fc",
+  "git_diff_sha256": "eec855afe3fdbd42dcd06391d82908d5fc837eeaf4eef17d056a1a97e815d7ef",
+  "git_dirty": true,
+  "seed": 2026120412,
+  "selection_rules": {
+    "gates": [
+      "1 integrity",
+      "2 trade count",
+      "3 performance & risk",
+      "4 parameter stability",
+      "5 time stability",
+      "6 dedup (complete linkage, best 2 per cluster)",
+      "7 execution stress"
+    ],
+    "ordering": "median stage-4 Sharpe (local_perturbation) desc, profitable dev years desc, dev Sharpe desc, config_id asc",
+    "validation_is_not_used_for_ranking": true
+  },
+  "sizing_and_costs": {
+    "allow_overlapping_trades": false,
+    "allow_pyramiding": false,
+    "allow_short": false,
+    "commission_minimum": 0.0,
+    "commission_per_contract": 2.5,
+    "commission_per_share": 0.0,
+    "extended_hours_slippage_multiplier": 1.0,
+    "fractional_shares": false,
+    "include_sec_finra_fees": false,
+    "instrument_type": "futures",
+    "intrabar_collision_mode": "stop_first",
+    "leverage": 1.0,
+    "max_open_positions_per_symbol": 1,
+    "risk_per_trade_pct": 0.0025,
+    "slippage_bps_limit_adverse": 0.0,
+    "slippage_bps_market": 0.0,
+    "slippage_bps_stop": 0.0,
+    "slippage_ticks_market": 1.0,
+    "slippage_ticks_stop": 1.0,
+    "starting_equity": 1000000.0
+  },
+  "symbol": "NQ",
+  "validated_at": "2026-12-04T01:01:05.131480+00:00",
+  "validation_summary": [
+    {
+      "config_id": "cfg_ffc2de6f736c32c1e9fd",
+      "reasons": [
+        "net_return -0.0194 <= 0.0",
+        "sharpe -0.736 < 0.3",
+        "completed_trades 25 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_00e1e5e75483bdbe5153",
+      "reasons": [
+        "net_return -0.0147 <= 0.0",
+        "sharpe -0.521 < 0.3",
+        "completed_trades 25 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9610ccca86a46a61c065",
+      "reasons": [
+        "sharpe 0.219 < 0.3",
+        "completed_trades 38 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_477e91ec36a558dc42ca",
+      "reasons": [
+        "net_return -0.0148 <= 0.0",
+        "sharpe -0.496 < 0.3",
+        "completed_trades 25 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ea922802321d8a09014b",
+      "reasons": [
+        "net_return -0.0056 <= 0.0",
+        "sharpe -0.211 < 0.3",
+        "completed_trades 25 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_40b8e35ad8e16cebc48d",
+      "reasons": [
+        "sharpe 0.043 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_0177c4c07b2e88ece6f7",
+      "reasons": [
+        "sharpe 0.118 < 0.3",
+        "completed_trades 28 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_39bf32f3806ed2a8ab20",
+      "reasons": [
+        "sharpe 0.112 < 0.3",
+        "completed_trades 29 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_61de6d18f81a5d01b302",
+      "reasons": [
+        "net_return -0.0300 <= 0.0",
+        "sharpe -0.739 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_b3f7984db46743384d67",
+      "reasons": [
+        "sharpe 0.155 < 0.3",
+        "completed_trades 39 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_d0acf9d3cca6d124c910",
+      "reasons": [
+        "net_return -0.0181 <= 0.0",
+        "sharpe -0.434 < 0.3",
+        "completed_trades 38 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_95ba09452c9742376601",
+      "reasons": [
+        "sharpe 0.242 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c97b7b6efd309dac0064",
+      "reasons": [
+        "net_return -0.0051 <= 0.0",
+        "sharpe -0.124 < 0.3",
+        "completed_trades 39 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_717754b98c62a474fea1",
+      "reasons": [
+        "sharpe 0.196 < 0.3",
+        "completed_trades 29 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_648d1c6f155827fb16d4",
+      "reasons": [
+        "net_return -0.0280 <= 0.0",
+        "sharpe -0.893 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_e453bbf0ee5d66adbd75",
+      "reasons": [
+        "net_return -0.0261 <= 0.0",
+        "sharpe -0.913 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_7b7c3e6c845549f0bfd4",
+      "reasons": [
+        "net_return -0.0198 <= 0.0",
+        "sharpe -0.641 < 0.3",
+        "completed_trades 39 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_05e1c599092932a01bdc",
+      "reasons": [
+        "net_return -0.0050 <= 0.0",
+        "sharpe -0.175 < 0.3",
+        "completed_trades 29 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c69c2a849b2d50a4486c",
+      "reasons": [
+        "net_return -0.0289 <= 0.0",
+        "sharpe -1.110 < 0.3",
+        "completed_trades 36 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_8e1239370d5ac54c13f0",
+      "reasons": [
+        "net_return -0.0172 <= 0.0",
+        "sharpe -0.429 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a54f9d73a1544351e614",
+      "reasons": [
+        "sharpe 0.179 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c25f06119c482890f094",
+      "reasons": [
+        "net_return -0.0040 <= 0.0",
+        "sharpe -0.137 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_95c5d43f1b9b53665e06",
+      "reasons": [
+        "net_return -0.0104 <= 0.0",
+        "sharpe -0.357 < 0.3",
+        "completed_trades 28 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_1a967c78cc2f36af16d0",
+      "reasons": [
+        "net_return -0.0192 <= 0.0",
+        "sharpe -0.509 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_64b0b519aea5873a6217",
+      "reasons": [
+        "sharpe 0.148 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2c2162c930e92da792f8",
+      "reasons": [
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_867797c15742a9aaeb5c",
+      "reasons": [
+        "net_return -0.0151 <= 0.0",
+        "sharpe -0.513 < 0.3",
+        "completed_trades 36 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_3a59b117888e5fdda35e",
+      "reasons": [
+        "net_return -0.0172 <= 0.0",
+        "sharpe -0.408 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c1bf422ca56ce7b02b5f",
+      "reasons": [
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9e2e402f36d88e8e18e3",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_88cf11020a0fbf029484",
+      "reasons": [
+        "net_return -0.0169 <= 0.0",
+        "sharpe -0.566 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2142412ce1aa13760554",
+      "reasons": [
+        "net_return -0.0103 <= 0.0",
+        "sharpe -0.292 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_2f353e026e19973bfd5e",
+      "reasons": [],
+      "status": "pass"
+    },
+    {
+      "config_id": "cfg_b20f99da0ca0d0cbba70",
+      "reasons": [
+        "net_return -0.0142 <= 0.0",
+        "sharpe -0.365 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_461cc00247a4f7fef263",
+      "reasons": [
+        "sharpe 0.258 < 0.3",
+        "completed_trades 29 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_a4e98e0774062be84692",
+      "reasons": [
+        "net_return -0.0215 <= 0.0",
+        "sharpe -0.855 < 0.3",
+        "completed_trades 38 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_bed6df5a518d44626239",
+      "reasons": [
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9c958d894785ad3a4755",
+      "reasons": [
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9bfb9f3a827714afebf0",
+      "reasons": [
+        "net_return -0.0053 <= 0.0",
+        "sharpe -0.113 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_dd605981315364aeca68",
+      "reasons": [
+        "net_return -0.0067 <= 0.0",
+        "sharpe -0.173 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_240e994f77da23bbe0d6",
+      "reasons": [
+        "completed_trades 38 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_ba6dd6af0a5b12eb1d99",
+      "reasons": [
+        "net_return -0.0213 <= 0.0",
+        "sharpe -0.654 < 0.3",
+        "completed_trades 36 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_4370de1c94a878167820",
+      "reasons": [
+        "net_return -0.0103 <= 0.0",
+        "sharpe -0.307 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_f755f991c9cf978e3e53",
+      "reasons": [
+        "net_return -0.0155 <= 0.0",
+        "sharpe -0.590 < 0.3",
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_02c76fa270dc63654ea8",
+      "reasons": [
+        "net_return -0.0113 <= 0.0",
+        "sharpe -0.265 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_69ea6d6d1208bd242e47",
+      "reasons": [
+        "net_return -0.0043 <= 0.0",
+        "sharpe -0.123 < 0.3",
+        "completed_trades 31 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c8a8d73a3207b1236b2b",
+      "reasons": [
+        "net_return -0.0080 <= 0.0",
+        "sharpe -0.348 < 0.3",
+        "completed_trades 24 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_01192cdd34f49f701e59",
+      "reasons": [
+        "net_return -0.0168 <= 0.0",
+        "sharpe -0.656 < 0.3",
+        "completed_trades 24 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_9c78ecb825a651714820",
+      "reasons": [
+        "sharpe 0.269 < 0.3",
+        "completed_trades 35 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_23d8fa476ddfe902c64d",
+      "reasons": [
+        "net_return -0.0003 <= 0.0",
+        "sharpe 0.004 < 0.3"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_c4f4a775c3dee3bf910c",
+      "reasons": [
+        "completed_trades 37 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_e6e527b7447785b437de",
+      "reasons": [
+        "net_return -0.0099 <= 0.0",
+        "sharpe -0.281 < 0.3",
+        "completed_trades 36 < 40"
+      ],
+      "status": "hard_reject"
+    },
+    {
+      "config_id": "cfg_be4da5536d373c3b278a",
+      "reasons": [
+        "sharpe 0.058 < 0.3"
+      ],
+      "status": "hard_reject"
+    }
+  ]
+}
