@@ -52,6 +52,7 @@ from src.features.atr import wilder_atr
 from src.utils.config_models import ExecutionConfig
 
 Z_EXIT, TIME_EXIT, STOP_EXIT, FORCED = "z_exit", "time_exit", "stop_exit", "forced_close"
+SESSION_X = "session_exit"   # intraday_only: flat at the last bar's close of the session
 ATR_PERIOD = 14
 
 
@@ -285,6 +286,7 @@ def simulate_mean_reversion(
     entry_delay_bars: int = 0,
     missed_entry_frac: float = 0.0,
     stress_seed: int = 0,
+    intraday_only: bool = False,
 ) -> SimResult:
     """Execution-stress knobs (default off, i.e. the baseline run):
     `entry_delay_bars` fills the entry that many extra bars late; exits are
@@ -294,6 +296,10 @@ def simulate_mean_reversion(
     entry is genuinely missed rather than re-taken a bar later. Seeded by
     `stress_seed`. Cost stress is passed via `exec_config` (see
     `scale_variable_costs`).
+    `intraday_only` (default off, results unchanged): no overnight holds. A signal on a
+    session's last bar is skipped (it would fill next session), and a position still open
+    at a session's last bar is sold at that bar's close (market, with slippage). The stop
+    still applies.
     """
     cfg = as_params(cfg)
     dip, signal, exit_sig = signal_arrays(data, cfg)
@@ -305,6 +311,9 @@ def simulate_mean_reversion(
     atr = data.atr if stop_mult is not None else None
     next_ok = 0  # earliest bar allowed to signal (cooldown)
     rng = np.random.default_rng(stress_seed) if missed_entry_frac > 0 else None
+    sd = data.session_date
+    is_last = np.ones(n, dtype=bool)
+    is_last[:-1] = sd[1:] != sd[:-1]
 
     trades: list[Trade] = []
     equity_curve: list[EquityPoint] = []
@@ -322,6 +331,9 @@ def simulate_mean_reversion(
                 continue
         if not signal[i] or i < next_ok:
             i += 1
+            continue
+        if intraday_only and (i + 1 + entry_delay_bars >= n or sd[i + 1 + entry_delay_bars] != sd[i]):
+            i += 1  # would fill in the next session
             continue
         if rng is not None and rng.random() < missed_entry_frac:
             while i < n and signal[i]:  # skip the whole signal episode
@@ -359,13 +371,17 @@ def simulate_mean_reversion(
                 exit_px = costs.fill(base, "sell", stop=True)
                 decision, why, exit_idx = j, STOP_EXIT, j
                 break
+            if intraday_only and is_last[j]:  # flat at the session close, whatever the signal
+                decision, why, exit_idx = j, SESSION_X, j
+                exit_px = costs.fill(c[j], "sell")
+                break
             if exit_sig[j]:
                 decision, why = j, Z_EXIT
                 break
             if j - entry_idx + 1 >= cfg.max_hold:
                 decision, why = j, TIME_EXIT
                 break
-        if why == STOP_EXIT:
+        if why in (STOP_EXIT, SESSION_X):
             pass
         elif decision >= 0:
             exit_idx = decision + 1
@@ -382,7 +398,7 @@ def simulate_mean_reversion(
         commissions = entry_fill.commission + exit_fill.commission
         realized = (exit_px - entry_fill_px) * qty - commissions
         reason = {Z_EXIT: ExitReason.TAKE_PROFIT, TIME_EXIT: ExitReason.TIME_EXIT,
-                  STOP_EXIT: ExitReason.STOP_LOSS, FORCED: ExitReason.SESSION_EXIT}[why]
+                  STOP_EXIT: ExitReason.STOP_LOSS, SESSION_X: ExitReason.SESSION_EXIT, FORCED: ExitReason.SESSION_EXIT}[why]
         trades.append(Trade(
             trade_id=f"t{seq}", config_id="", symbol=cfg.symbol, side="long",
             entry_order_id=entry_fill.order_id, entry_fill=entry_fill, quantity=qty,
