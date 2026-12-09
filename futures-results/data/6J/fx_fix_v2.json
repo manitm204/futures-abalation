@@ -1,0 +1,1078 @@
+{
+ "market": "6J",
+ "market_name": "Japanese yen",
+ "strategy_key": "fx_fix_v2",
+ "strategy_name": "FX fix \u00b7 v2",
+ "variant": null,
+ "variant_label": null,
+ "stability_mode": "local_perturbation",
+ "validation_rules": {
+  "min_net_return": 0.0,
+  "min_sharpe": 0.3,
+  "max_drawdown": -0.3,
+  "min_completed_trades": 40
+ },
+ "run_id": "fx_6j_v2",
+ "generated_at": "2026-11-27T02:45:41+00:00",
+ "periods": {
+  "dev": [
+   "2018-01-01",
+   "2022-12-31"
+  ],
+  "val": [
+   "2023-01-01",
+   "2024-12-31"
+  ]
+ },
+ "strategy": {
+  "summary": "Trade the dollar's daily swing around the 4 pm London FX fix, daytime only. Krohn, Mueller & Whelan (Journal of Finance, 2024) find the US dollar rises into the big FX fixes and falls after them, a W shape around the clock, which they tie to dealers hedging predictable fix orders. After costs the post-London reversal held up through 2019 while the Tokyo legs faded. 6E is quoted in dollars per euro, so going long 6E is short the dollar. Only the two daytime windows are tested; the overnight Tokyo and pre-ECB legs are left out on purpose.",
+  "formula": "pre leg: short 6E from the ECB fix (14:15 Frankfurt) to the London fix (16:00 London); post leg: long 6E from the London fix",
+  "rules": [
+   {
+    "label": "Clock",
+    "text": "Each fix is set in its own time zone and converted to New York time every day: London 16:00 is 11:00 ET most weeks and 12:00 ET in the weeks when only the US is on summer time; the ECB fix is 08:15 ET (09:15 in those weeks). The switch time is the London fix plus at fix."
+   },
+   {
+    "label": "Enter",
+    "text": "At the open of the first 1-minute bar at or after the leg's start time (skipped if that bar is more than 5 minutes late). Pre leg: short at the ECB fix. Post leg: long at the switch time. Both: the pre trade, then the post trade. Optional vol gate: only trade when the 20-day average daily realized volatility is above (high) or at/below (low) its 250-day median, known before the day starts."
+   },
+   {
+    "label": "Exit",
+    "text": "Pre leg: at the switch time. Post leg: after 60 min or 240 min, or at 17:00 ET. Exits fill at the close of the last bar before the exit time. Optional stop 0.5% from the entry, live inside each bar."
+   },
+   {
+    "label": "Size",
+    "text": "One position at a time, never held overnight (only bars from 08:00 to 17:00 ET are used). As many whole 6J contracts as the account covers at full contract value (no leverage), starting from $1,000,000."
+   }
+  ],
+  "axes": [
+   {
+    "label": "Bar size",
+    "values": [
+     "1 min"
+    ]
+   },
+   {
+    "label": "Leg",
+    "values": [
+     "post-fix long"
+    ]
+   },
+   {
+    "label": "Switch vs London fix (min)",
+    "values": [
+     "at fix"
+    ]
+   },
+   {
+    "label": "Post-fix hold",
+    "values": [
+     "60 min",
+     "240 min",
+     "to 17:00"
+    ]
+   },
+   {
+    "label": "Vol gate",
+    "values": [
+     "none",
+     "high vol"
+    ]
+   },
+   {
+    "label": "Stop",
+    "values": [
+     "none",
+     "0.5%"
+    ]
+   },
+   {
+    "label": "Run-up measured from",
+    "values": [
+     "ECB fix",
+     "08:00 open"
+    ]
+   },
+   {
+    "label": "Direction",
+    "values": [
+     "always long",
+     "fade the run-up",
+     "follow the run-up"
+    ]
+   },
+   {
+    "label": "Run-up size",
+    "values": [
+     "any size",
+     "small (|z|<1)",
+     "big (|z|>=1)"
+    ]
+   },
+   {
+    "label": "20-day trend",
+    "values": [
+     "any",
+     "with trend",
+     "against trend"
+    ]
+   },
+   {
+    "label": "Month-end window",
+    "values": [
+     "every day",
+     "month-end only"
+    ]
+   }
+  ],
+  "grid_size": 1224,
+  "grid_text": "Every combination was tested: 1,224 versions. The post-fix and both-legs settings use every value of every axis; the pre-fix leg has no post-fix hold, so it gets one version per switch time, vol gate and stop.",
+  "length_note": "Times are minutes on the New York clock relative to the day's London fix; the stop is a percent of the entry price. The pre leg ignores the post-fix hold."
+ },
+ "funnel": [
+  {
+   "name": "Start",
+   "sub": "every combination",
+   "n": 1224,
+   "why": "All 1,224 versions backtested once on 2018\u20132022 data."
+  },
+  {
+   "name": "1 \u00b7 Integrity",
+   "sub": "no cheating",
+   "n": 1224,
+   "why": "Per-trade checks on every version: the fix times (in London and Frankfurt time) and the vol gate were recomputed independently, each trade entered at its leg's start time on the right side, no planned trade was skipped, fills were never better than the market, every bar was inside 08:00\u201317:00 ET of one day (nothing held overnight). Plus 40 random versions re-run on cut-off data. 0 failed."
+  },
+  {
+   "name": "2 \u00b7 Enough trades",
+   "sub": "\u2265100 trades, spread out",
+   "n": 612,
+   "why": "Needs \u2265100 completed trades and \u226510 a year in \u22654 of the 5 years. Removed 612 (612 on 1min)."
+  },
+  {
+   "name": "3 \u00b7 Profit",
+   "sub": "net > 0, Sharpe \u2265 0.75",
+   "n": 2,
+   "why": "Needs a net profit, Sharpe \u2265 0.75 and drawdown no worse than 30%. Removed 610 (610 on 1min); 573 of them lost money."
+  },
+  {
+   "name": "4 \u00b7 Stable settings",
+   "sub": "nudged settings also work",
+   "n": 2,
+   "why": "Each setting is nudged one at a time, down and up: the switch time by \u00b15 minutes, a timed post-fix hold by \u00b130 minutes and a stop by \u00b10.1% (\"to 17:00\" and \"no stop\" have nothing to nudge). At least 70% of the nudged versions must be profitable, with median Sharpe \u2265 0.5. Removed 0."
+  },
+  {
+   "name": "5 \u00b7 Time stability",
+   "sub": "\u22653 profitable years",
+   "n": 2,
+   "why": "Removed 0."
+  },
+  {
+   "name": "6 \u00b7 Remove duplicates",
+   "sub": "best 2 per group",
+   "n": 2,
+   "why": "Versions whose monthly returns correlate \u2265 0.8 form a group; the best 2 of each go on (a group of one keeps its one). 2 versions formed 1 groups; 1 of the 2 picks are distinct backtests."
+  },
+  {
+   "name": "7 \u00b7 Cost stress",
+   "sub": "profitable at 1.5\u00d7 costs",
+   "n": 2,
+   "why": "Removed 0."
+  },
+  {
+   "name": "8 \u00b7 Validation",
+   "sub": "2023\u20132024, new data",
+   "n": 0,
+   "why": "Frozen finalists run once on unseen data: needs net > 0, Sharpe \u2265 0.3, drawdown no worse than 30% and \u226540 trades."
+  }
+ ],
+ "stable": {
+  "n": 2,
+  "axes": [
+   {
+    "axis": "post_hold",
+    "label": "Post-fix hold",
+    "values": [
+     {
+      "v": "60 min",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "240 min",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "to 17:00",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "vol_gate",
+    "label": "Vol gate",
+    "values": [
+     {
+      "v": "none",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "high vol",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "stop",
+    "label": "Stop",
+    "values": [
+     {
+      "v": "none",
+      "n": 1,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "0.5%",
+      "n": 1,
+      "median_sharpe": 0.7645642661783489
+     }
+    ]
+   },
+   {
+    "axis": "anchor",
+    "label": "Run-up measured from",
+    "values": [
+     {
+      "v": "ECB fix",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "08:00 open",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "direction",
+    "label": "Direction",
+    "values": [
+     {
+      "v": "always long",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "fade the run-up",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "follow the run-up",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "move",
+    "label": "Run-up size",
+    "values": [
+     {
+      "v": "any size",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "small (|z|<1)",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "big (|z|>=1)",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "trend",
+    "label": "20-day trend",
+    "values": [
+     {
+      "v": "any",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     },
+     {
+      "v": "with trend",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "against trend",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "month",
+    "label": "Month-end window",
+    "values": [
+     {
+      "v": "every day",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "month-end only",
+      "n": 2,
+      "median_sharpe": 0.7645642661783489
+     }
+    ]
+   }
+  ],
+  "by_timeframe": [
+   {
+    "timeframe": "1 min",
+    "n": 2,
+    "axes": [
+     {
+      "axis": "post_hold",
+      "label": "Post-fix hold",
+      "values": [
+       {
+        "v": "60 min",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "240 min",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "to 17:00",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "vol_gate",
+      "label": "Vol gate",
+      "values": [
+       {
+        "v": "none",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "high vol",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "stop",
+      "label": "Stop",
+      "values": [
+       {
+        "v": "none",
+        "n": 1,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "0.5%",
+        "n": 1,
+        "median_sharpe": 0.7645642661783489
+       }
+      ]
+     },
+     {
+      "axis": "anchor",
+      "label": "Run-up measured from",
+      "values": [
+       {
+        "v": "ECB fix",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "08:00 open",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "direction",
+      "label": "Direction",
+      "values": [
+       {
+        "v": "always long",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "fade the run-up",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "follow the run-up",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "move",
+      "label": "Run-up size",
+      "values": [
+       {
+        "v": "any size",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "small (|z|<1)",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "big (|z|>=1)",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "trend",
+      "label": "20-day trend",
+      "values": [
+       {
+        "v": "any",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       },
+       {
+        "v": "with trend",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "against trend",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "month",
+      "label": "Month-end window",
+      "values": [
+       {
+        "v": "every day",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "month-end only",
+        "n": 2,
+        "median_sharpe": 0.7645642661783489
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "ablation": [
+  {
+   "axis": "post_hold",
+   "label": "Post-fix hold",
+   "values": [
+    {
+     "v": "60 min",
+     "n": 408,
+     "pct_profitable": 0.09803921568627451,
+     "median_sharpe": -0.6707592526497901,
+     "p90_sharpe": -0.021690652088483926,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "240 min",
+     "n": 408,
+     "pct_profitable": 0.28431372549019607,
+     "median_sharpe": -0.503707451042755,
+     "p90_sharpe": 0.44211690656020036,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "to 17:00",
+     "n": 408,
+     "pct_profitable": 0.30637254901960786,
+     "median_sharpe": -0.4776604765986323,
+     "p90_sharpe": 0.4356479081203501,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "vol_gate",
+   "label": "Vol gate",
+   "values": [
+    {
+     "v": "none",
+     "n": 612,
+     "pct_profitable": 0.1977124183006536,
+     "median_sharpe": -0.6894879000952601,
+     "p90_sharpe": 0.27297475095530027,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "high vol",
+     "n": 612,
+     "pct_profitable": 0.26143790849673204,
+     "median_sharpe": -0.4330851331166825,
+     "p90_sharpe": 0.40424001653390307,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "stop",
+   "label": "Stop",
+   "values": [
+    {
+     "v": "none",
+     "n": 612,
+     "pct_profitable": 0.23039215686274508,
+     "median_sharpe": -0.5621561698813237,
+     "p90_sharpe": 0.36008184033251767,
+     "n_stage3": 1,
+     "n_survivors": 1
+    },
+    {
+     "v": "0.5%",
+     "n": 612,
+     "pct_profitable": 0.22875816993464052,
+     "median_sharpe": -0.5618046874443523,
+     "p90_sharpe": 0.3604950083064657,
+     "n_stage3": 1,
+     "n_survivors": 1
+    }
+   ]
+  },
+  {
+   "axis": "anchor",
+   "label": "Run-up measured from",
+   "values": [
+    {
+     "v": "ECB fix",
+     "n": 648,
+     "pct_profitable": 0.24537037037037038,
+     "median_sharpe": -0.5427579903915046,
+     "p90_sharpe": 0.39567760583406786,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "08:00 open",
+     "n": 576,
+     "pct_profitable": 0.21180555555555555,
+     "median_sharpe": -0.5678776952908013,
+     "p90_sharpe": 0.3337531060388405,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "direction",
+   "label": "Direction",
+   "values": [
+    {
+     "v": "always long",
+     "n": 360,
+     "pct_profitable": 0.36944444444444446,
+     "median_sharpe": -0.3800341364679485,
+     "p90_sharpe": 0.573517963534922,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "fade the run-up",
+     "n": 432,
+     "pct_profitable": 0.2175925925925926,
+     "median_sharpe": -0.42571092905138197,
+     "p90_sharpe": 0.23770030322309235,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "follow the run-up",
+     "n": 432,
+     "pct_profitable": 0.125,
+     "median_sharpe": -0.7508706159686931,
+     "p90_sharpe": 0.09519535291259655,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "move",
+   "label": "Run-up size",
+   "values": [
+    {
+     "v": "any size",
+     "n": 360,
+     "pct_profitable": 0.15555555555555556,
+     "median_sharpe": -0.6707592526497901,
+     "p90_sharpe": 0.182761493038284,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "small (|z|<1)",
+     "n": 432,
+     "pct_profitable": 0.21296296296296297,
+     "median_sharpe": -0.7023123895932154,
+     "p90_sharpe": 0.41004975430257,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "big (|z|>=1)",
+     "n": 432,
+     "pct_profitable": 0.30787037037037035,
+     "median_sharpe": -0.3800341364679485,
+     "p90_sharpe": 0.3822266578513096,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "trend",
+   "label": "20-day trend",
+   "values": [
+    {
+     "v": "any",
+     "n": 408,
+     "pct_profitable": 0.23529411764705882,
+     "median_sharpe": -0.7078939191950744,
+     "p90_sharpe": 0.40992674667377527,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "with trend",
+     "n": 408,
+     "pct_profitable": 0.32598039215686275,
+     "median_sharpe": -0.3084115003837815,
+     "p90_sharpe": 0.4570877643572257,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "against trend",
+     "n": 408,
+     "pct_profitable": 0.12745098039215685,
+     "median_sharpe": -0.66338626690079,
+     "p90_sharpe": 0.0905982890576109,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "month",
+   "label": "Month-end window",
+   "values": [
+    {
+     "v": "every day",
+     "n": 612,
+     "pct_profitable": 0.05065359477124183,
+     "median_sharpe": -0.8748927977303901,
+     "p90_sharpe": -0.1830965308999565,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "month-end only",
+     "n": 612,
+     "pct_profitable": 0.4084967320261438,
+     "median_sharpe": -0.16927810743443783,
+     "p90_sharpe": 0.5110936032859692,
+     "n_stage3": 2,
+     "n_survivors": 2
+    }
+   ]
+  }
+ ],
+ "length_map": {
+  "title": "Post-fix hold \u00d7 Stop",
+  "pair_text": "post-fix hold and stop",
+  "corner": "Hold \u2193 \u00b7 Stop \u2192",
+  "row_short": "hold",
+  "col_short": "stop",
+  "order": 1,
+  "fixed": {
+   "Vol gate": "none",
+   "Run-up measured from": "ECB fix",
+   "Direction": "always long",
+   "Run-up size": "any size",
+   "20-day trend": "any",
+   "Month-end window": "month-end only"
+  },
+  "center": [
+   "240 min",
+   "0.5%"
+  ],
+  "rows": [
+   "60 min",
+   "240 min",
+   "to 17:00"
+  ],
+  "cols": [
+   "none",
+   "0.5%"
+  ],
+  "sharpe": [
+   [
+    -0.45267475782011796,
+    -0.45267475782011796
+   ],
+   [
+    0.7645642661783489,
+    0.7645642661783489
+   ],
+   [
+    0.6224678838991703,
+    0.6224678838991703
+   ]
+  ],
+  "trades": [
+   [
+    175,
+    175
+   ],
+   [
+    175,
+    175
+   ],
+   [
+    174,
+    174
+   ]
+  ]
+ },
+ "luck": {
+  "n_sims": 100,
+  "levels": [
+   6
+  ],
+  "method": "Per bar size and leg setting (post = long only, pre = short only, both = the finalists' actual long share): random intraday trades on random sessions at random times, never overlapping and always closed by the session's last bar, covering the target share of the validation window's bars. Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "curves": [
+   {
+    "timeframe": "post-fix long \u00b7 long only",
+    "match": {
+     "leg": "post-fix long"
+    },
+    "rows": [
+     {
+      "actual_exposure": 0.059990511248047794,
+      "exposure_pct": 6,
+      "frac_profitable": 0.17,
+      "mean_return": -0.015718974999998393,
+      "mean_sharpe": -0.5635011222132209,
+      "mean_trades": 68.99,
+      "median_return": -0.016039374999997857,
+      "median_sharpe": -0.5737299648168424,
+      "p10_return": -0.04014137499999909,
+      "p10_sharpe": -1.439864292147754,
+      "p90_return": 0.012938624999998873,
+      "p90_sharpe": 0.376143813103664
+     }
+    ],
+    "trade_bars": [
+     240.0,
+     235.83333333333334
+    ],
+    "p_long": 1.0
+   }
+  ],
+  "text": "For every whole-percent time in market in each group's 2023\u20132024 range, 100 random runs trade 6J at random times of the 08:00\u201317:00 ET day on random days, so they test whether the fix times matter. Each group is one leg setting. Like the strategy, the random trades are intraday only, never overlap, and are always closed by the session's last bar. Their lengths are drawn from that group's own finalist trades, so trade counts and costs match. Post-fix groups trade long and pre-fix groups short; \"both\" groups go long with the same share of trades their finalists did. They pay the same costs and use the same sizing and Sharpe math as the strategy."
+ },
+ "finalists": [
+  {
+   "order": 1,
+   "group": 0,
+   "config_id": "cfg_d347",
+   "settings": {
+    "post_hold": "240 min",
+    "vol_gate": "none",
+    "stop": "0.5%",
+    "anchor": "ECB fix",
+    "direction": "always long",
+    "move": "any size",
+    "trend": "any",
+    "month": "month-end only"
+   },
+   "dev": {
+    "net_return": 0.04147624999998123,
+    "cagr": 0.007958025024466187,
+    "sharpe": 0.7645642661783489,
+    "max_drawdown": -0.014652387778350096,
+    "exposure": 0.060808209056187494,
+    "win_rate": 0.49142857142857144,
+    "profit_factor": 1.5130024737164633,
+    "n_completed_trades": 175.0,
+    "turnover_annual": 74.23622306241474
+   },
+   "val": {
+    "net_return": -0.0009332606000364008,
+    "cagr": -0.0004550057038420485,
+    "sharpe": -0.025903520444389632,
+    "max_drawdown": -0.01739582772785142,
+    "exposure": 0.05989728518314768,
+    "win_rate": 0.4492753623188406,
+    "profit_factor": 0.9846941813481142,
+    "n_completed_trades": 69.0,
+    "turnover_annual": 71.52299370275846
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "net_return -0.0009 <= 0.0",
+    "sharpe -0.026 < 0.3"
+   ],
+   "exits": {
+    "time": 169,
+    "eod": 6,
+    "stop": 0
+   },
+   "stress_1_5x": 0.028273749999971898,
+   "breakeven_cost_x": 2.54255565326115,
+   "transfer_sharpe": -0.1478504149526724,
+   "neighbor_median_sharpe": 0.6224678838991703,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6659867416266141,
+   "local_detail": [
+    {
+     "move": "switch_offset=-5",
+     "sharpe": 0.6703857739015633,
+     "net_return": 0.03908499999998094,
+     "trades": 175
+    },
+    {
+     "move": "switch_offset=5",
+     "sharpe": 0.4635507902937419,
+     "net_return": 0.025378749999980688,
+     "trades": 175
+    },
+    {
+     "move": "post_hold=210",
+     "sharpe": 0.6328505744054869,
+     "net_return": 0.030351249999980068,
+     "trades": 175
+    },
+    {
+     "move": "post_hold=270",
+     "sharpe": 0.6773387410103141,
+     "net_return": 0.03731749999998146,
+     "trades": 175
+    },
+    {
+     "move": "stop_pct=0.4",
+     "sharpe": 0.6615877093516648,
+     "net_return": 0.036442699999981176,
+     "trades": 175
+    },
+    {
+     "move": "stop_pct=0.6",
+     "sharpe": 0.7645642661783489,
+     "net_return": 0.04147624999998123,
+     "trades": 175
+    }
+   ],
+   "dsr": 0.007443008693854195,
+   "luck": {
+    "exposure_level": 6,
+    "luck_pct_sharpe": 0.8,
+    "luck_pct_return": 0.8
+   }
+  },
+  {
+   "order": 2,
+   "group": 0,
+   "config_id": "cfg_bc3b",
+   "settings": {
+    "post_hold": "240 min",
+    "vol_gate": "none",
+    "stop": "none",
+    "anchor": "ECB fix",
+    "direction": "always long",
+    "move": "any size",
+    "trend": "any",
+    "month": "month-end only"
+   },
+   "dev": {
+    "net_return": 0.04147624999998123,
+    "cagr": 0.007958025024466187,
+    "sharpe": 0.7645642661783489,
+    "max_drawdown": -0.014652387778350096,
+    "exposure": 0.060808209056187494,
+    "win_rate": 0.49142857142857144,
+    "profit_factor": 1.5130024737164633,
+    "n_completed_trades": 175.0,
+    "turnover_annual": 74.23622306241474
+   },
+   "val": {
+    "net_return": 0.004972508974642187,
+    "cagr": 0.002420656393172571,
+    "sharpe": 0.19005114295141082,
+    "max_drawdown": -0.01739582772785142,
+    "exposure": 0.060262805199983754,
+    "win_rate": 0.4492753623188406,
+    "profit_factor": 1.0902555388536967,
+    "n_completed_trades": 69.0,
+    "turnover_annual": 71.60080965416039
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.190 < 0.3"
+   ],
+   "exits": {
+    "time": 169,
+    "eod": 6,
+    "stop": 0
+   },
+   "stress_1_5x": 0.028273749999971898,
+   "breakeven_cost_x": 2.54255565326115,
+   "transfer_sharpe": -0.09851864209337281,
+   "neighbor_median_sharpe": 0.6224678838991703,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6516181741535251,
+   "local_detail": [
+    {
+     "move": "switch_offset=-5",
+     "sharpe": 0.6703857739015633,
+     "net_return": 0.03908499999998094,
+     "trades": 175
+    },
+    {
+     "move": "switch_offset=5",
+     "sharpe": 0.5943705675450854,
+     "net_return": 0.03181374999998088,
+     "trades": 175
+    },
+    {
+     "move": "post_hold=210",
+     "sharpe": 0.6328505744054869,
+     "net_return": 0.030351249999980068,
+     "trades": 175
+    },
+    {
+     "move": "post_hold=270",
+     "sharpe": 0.6773387410103141,
+     "net_return": 0.03731749999998146,
+     "trades": 175
+    }
+   ],
+   "dsr": 0.007443008693854195,
+   "luck": {
+    "exposure_level": 6,
+    "luck_pct_sharpe": 0.88,
+    "luck_pct_return": 0.86
+   }
+  }
+ ],
+ "short_labels": {
+  "timeframe": "Bar",
+  "leg": "Leg",
+  "switch_offset": "Switch",
+  "post_hold": "Hold",
+  "vol_gate": "Vol",
+  "stop": "Stop",
+  "anchor": "Anchor",
+  "direction": "Dir",
+  "move": "Move",
+  "trend": "Trend",
+  "month": "Month"
+ },
+ "exit_labels": [
+  [
+   "time",
+   "time",
+   "time exit"
+  ],
+  [
+   "eod",
+   "close",
+   "session close"
+  ],
+  [
+   "stop",
+   "stop",
+   "stop"
+  ]
+ ],
+ "local_moves": [
+  [
+   "switch_offset",
+   "Switch"
+  ],
+  [
+   "post_hold",
+   "Hold"
+  ],
+  [
+   "stop_pct",
+   "Stop"
+  ]
+ ],
+ "benchmark": {
+  "label": "Holding 6J (rolled, unlevered)",
+  "dev": {
+   "net_return": -0.21565801056300105,
+   "sharpe": -0.5383970992332623,
+   "max_drawdown": -0.3538334451684404
+  },
+  "val": {
+   "net_return": -0.2520779680444519,
+   "sharpe": -1.3585908755145197,
+   "max_drawdown": -0.27099079111855506
+  }
+ },
+ "transfer_symbol": "6E",
+ "dsr": {
+  "effective_trials": 124.00000000000021,
+  "raw_trials": 1224.0
+ },
+ "assumptions": [
+  "Data: Databento CME continuous front month (6J.v.0), 1-minute bars from 08:00 to 17:00 ET (not the 08:20\u201315:00 pit session the other 6E pages use, because the post-London window runs to 17:00). Rolls are back-adjusted and happen at 00:00 UTC, so no trade crosses one.",
+  "Costs: 1 tick slippage per side (stops too) and $2.50 commission per contract per side.",
+  "The paper used spot rates from 1999 to 2019 and charged half the quoted spot spread; it reports the same pattern in CME futures from 2006. Nothing after 2019 was in the paper, so 2018\u20132026 here is partly new.",
+  "The pre-London leg had no clear sign in the paper; it is tested as the exploratory half of the W.",
+  "The transfer check runs the same rules on 6E. The paper finds the yen moves the other way after London, so a good yen result is a warning sign, not support.",
+  "Each trade uses the whole account in whole contracts with no leverage, the same as the other families; the stop changes where the trade exits, not how big it is.",
+  "Sharpe uses daily mark-to-market returns (\u221a252), with idle cash earning 0%. Time in market is the share of 1-minute bars with an open position.",
+  "Other strategy families were already selected on this market's 2023\u20132024 data, so 2023\u20132024 is not untouched; only the 2025+ holdout is.",
+  "Holdout (2025 onward) has not been run. It is a one-time final test and needs an explicit go-ahead."
+ ],
+ "source": "fx-fix-backtest/runs/funnel/fx_6j_v2/ \u00b7 configs/funnel/fx_funnel_6j_v2.yaml"
+}
