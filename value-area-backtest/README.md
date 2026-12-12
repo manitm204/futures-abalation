@@ -96,6 +96,26 @@ nudges the open-distance threshold and the beyond-target distance ±0.1 × width
 benchmark groups finalists by acceptance **and side mode**. Run with `runs/funnel/run_va_v2.sh`
 (`SYMS="nq es ym rty"`); about 25–30 minutes per index market and 10 for RTY at 6 workers.
 
+## v2 results and holdout (2026-12-12)
+
+Validation passers: ES 11, NQ 71, YM 27, RTY 1 (RTY's stage-3 passers were mostly the range control; YM and RTY
+finalists lost money on validation overall). Two picks per market (ES / NQ / YM) were chosen by a holistic review
+and frozen with `scripts/run_va_picks_holdout.py freeze` (reasoning in `runs/funnel/va_<m>_v2_picks/picks.json`),
+then scored on 2025-01-01..2026-10-19 (`holdout`, `luck`) and drawn on the results site with
+`scripts/build_va_portfolio.py --holdout`. Acceptance (each pick alone): Sharpe ≥ 0.3, PF ≥ 1.1, drawdown ≥ −30%,
+profitable at 1.5× costs.
+
+| pick | holdout Sharpe | PF | verdict | beats random (1,000 runs) |
+|---|---|---|---|---|
+| ES #45 range 50%, 60m, hold to close | −1.35 | 0.59 | fail | 7% |
+| ES #2 TPO 80%, 30m, short only, far edge | 0.55 | 1.30 | pass | 83% |
+| NQ #2 volume 60%, 30m, open far, far edge | −1.22 | 0.51 | fail | 6% |
+| NQ #18 volume 70%, 15m, hold to close | −0.92 | 0.70 | fail | 13% |
+| YM #423 TPO 70%, 30m, beyond target | −0.05 | 0.98 | fail | 54% |
+| YM #178 range 50%, 30m, far edge | 0.46 | 1.15 | pass | 81% |
+
+None beats random entries at 90%; the strong NQ validation did not hold. No usable edge was found.
+
 ## Running
 
 `data` and `.venv` are symlinks to `../mean-reversion-backtest/`. Large runs go through `systemd-run --user`:

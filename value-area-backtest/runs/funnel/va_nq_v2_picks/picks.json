@@ -1,0 +1,97 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge, MA, Linreg, Fibonacci and Bollinger picks, fixed before the holdout read."
+  },
+  "config_sha256": "e8f1df5177d1dc76c33214d99bf13f53bb126d85bc4eea033669b630a7589da5",
+  "created_at": "2026-12-12T14:16:13+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "va_nq_v2",
+  "picks": [
+    {
+      "config_id": "cfg_32f9307193ec99ded709",
+      "dev_order": 2,
+      "evidence": {
+        "breakeven_cost_multiplier": 17.46359369358527,
+        "dev_net_return": 0.15843999999999991,
+        "dev_profit_factor": 2.0883736905375234,
+        "dev_profitable_years": 4,
+        "dev_sharpe": 1.3193040909464384,
+        "dev_trades": 128,
+        "local_median_sharpe": 1.0347352915503705,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.5887721808100976,
+        "perturb_median_sharpe": 0.582660972405399,
+        "transfer_dev_sharpe": 0.8228006712211401,
+        "val_luck_pct_sharpe": 1.0,
+        "val_max_drawdown": -0.018644442262372385,
+        "val_net_return": 0.04702013052035503,
+        "val_profit_factor": 2.121243310004117,
+        "val_sharpe": 1.557603466496578,
+        "val_trades": 49
+      },
+      "group": 37,
+      "params": {
+        "accept": "30m",
+        "invalidate": "off",
+        "open_dist": "far",
+        "profile": "vol",
+        "side": "both",
+        "stop": "va1.0",
+        "symbol": "NQ",
+        "target": "far",
+        "timeframe": "1min",
+        "va": 0.6,
+        "window": 120
+      },
+      "rank": 1
+    },
+    {
+      "config_id": "cfg_d1d0876581ad03908252",
+      "dev_order": 18,
+      "evidence": {
+        "breakeven_cost_multiplier": 12.716343813881052,
+        "dev_net_return": 0.2952174999999999,
+        "dev_profit_factor": 1.4356923326679778,
+        "dev_profitable_years": 4,
+        "dev_sharpe": 0.9567909485356947,
+        "dev_trades": 318,
+        "local_median_sharpe": 0.9142793183096343,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.9332224530038322,
+        "perturb_median_sharpe": 0.9328755480897406,
+        "transfer_dev_sharpe": 0.6082866875082229,
+        "val_luck_pct_sharpe": 0.97,
+        "val_max_drawdown": -0.03403416359959632,
+        "val_net_return": 0.09468486952963495,
+        "val_profit_factor": 1.5533621360647045,
+        "val_sharpe": 1.148414946394389,
+        "val_trades": 121
+      },
+      "group": 1,
+      "params": {
+        "accept": "15m",
+        "invalidate": "on",
+        "open_dist": "any",
+        "profile": "vol",
+        "side": "both",
+        "stop": "va0.5",
+        "symbol": "NQ",
+        "target": "eod",
+        "timeframe": "1min",
+        "va": 0.7,
+        "window": 120
+      },
+      "rank": 2
+    }
+  ],
+  "request": "pick the best 2 per market (ES, NQ, YM) holistically, not near-duplicates, then test on the holdout (2026-12-12)",
+  "rule": "Holistic review of the validation passers (dev and validation Sharpe / return / PF, beats-random, stage-4 local moves, neighbourhood, perturbations, cost cushion, transfer), two per market, the second from a different family with low development daily-return correlation.",
+  "selection_manifest_sha256": "bcbb802b00e42f3c67dce67bac29fcb1dc0924fdb5070e5fec4e33b1c52fa84c",
+  "symbol": "NQ",
+  "why": "#2: volume 60%, 30-min by 11:30, both sides, open > 0.5W outside, far-edge target, 1.0W stop -- dev SR 1.32 / val 1.56 / PF 2.12, beats 100% of random, local 1.03 (min 0.66), cost cushion 17.5x, transfer to ES 0.82; preferred over #121/#130 (higher val 2.0 but neighbours 0.29 and a losing local move). #18: volume 70%, 15-min by 11:30, both sides, hold to close, 0.5W stop, invalidation on -- the 15-min hold-to-close family (rho 0.25 with #2): most stable of that family (neighbours 0.93, local 0.91 min 0.68, perturb 0.93), dev SR 0.96 / ret 29.5%, val 1.15 on 121 trades, luck 97%; chosen over #64 (val 1.48 but neighbours 0.62, 3/5 years)."
+}

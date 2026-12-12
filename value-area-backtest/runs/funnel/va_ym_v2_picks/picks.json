@@ -1,0 +1,97 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge, MA, Linreg, Fibonacci and Bollinger picks, fixed before the holdout read."
+  },
+  "config_sha256": "c4e8a271f562ce3b4d15ab88ff7c7965462749aca9d75f49ed567f18cc3e3f7b",
+  "created_at": "2026-12-12T14:16:16+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "va_ym_v2",
+  "picks": [
+    {
+      "config_id": "cfg_f65f5d91c4f3441e2b85",
+      "dev_order": 423,
+      "evidence": {
+        "breakeven_cost_multiplier": 6.8220661801826585,
+        "dev_net_return": 0.20123000000000002,
+        "dev_profit_factor": 1.3397691872588666,
+        "dev_profitable_years": 5,
+        "dev_sharpe": 0.8208831594604744,
+        "dev_trades": 309,
+        "local_median_sharpe": 0.6481110139019464,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.6260026547244113,
+        "perturb_median_sharpe": 0.382448716337893,
+        "transfer_dev_sharpe": 0.07593665937954296,
+        "val_luck_pct_sharpe": 0.96,
+        "val_max_drawdown": -0.015376498387417947,
+        "val_net_return": 0.05560134195782651,
+        "val_profit_factor": 1.3427764947395433,
+        "val_sharpe": 1.068478462669784,
+        "val_trades": 141
+      },
+      "group": 235,
+      "params": {
+        "accept": "30m",
+        "invalidate": "off",
+        "open_dist": "any",
+        "profile": "tpo",
+        "side": "both",
+        "stop": "va1.0",
+        "symbol": "YM",
+        "target": "beyond",
+        "timeframe": "1min",
+        "va": 0.7,
+        "window": 270
+      },
+      "rank": 1
+    },
+    {
+      "config_id": "cfg_839215bf074520d4a0fb",
+      "dev_order": 178,
+      "evidence": {
+        "breakeven_cost_multiplier": 3.8204885830444826,
+        "dev_net_return": 0.10259638779068503,
+        "dev_profit_factor": 1.350780762066906,
+        "dev_profitable_years": 5,
+        "dev_sharpe": 0.883812889185003,
+        "dev_trades": 343,
+        "local_median_sharpe": 0.8708425777914605,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.5274654257496711,
+        "perturb_median_sharpe": 0.8999056613683027,
+        "transfer_dev_sharpe": -0.055316203189633394,
+        "val_luck_pct_sharpe": 0.94,
+        "val_max_drawdown": -0.017112961207680355,
+        "val_net_return": 0.026098465088818967,
+        "val_profit_factor": 1.2585219057929473,
+        "val_sharpe": 0.8394300956664958,
+        "val_trades": 156
+      },
+      "group": 111,
+      "params": {
+        "accept": "30m",
+        "invalidate": "on",
+        "open_dist": "any",
+        "profile": "range",
+        "side": "both",
+        "stop": "ext",
+        "symbol": "YM",
+        "target": "far",
+        "timeframe": "1min",
+        "va": 0.5,
+        "window": 270
+      },
+      "rank": 2
+    }
+  ],
+  "request": "pick the best 2 per market (ES, NQ, YM) holistically, not near-duplicates, then test on the holdout (2026-12-12)",
+  "rule": "Holistic review of the validation passers (dev and validation Sharpe / return / PF, beats-random, stage-4 local moves, neighbourhood, perturbations, cost cushion, transfer), two per market, the second from a different family with low development daily-return correlation.",
+  "selection_manifest_sha256": "c94fde52dd99ac499c7ba18c7f63ebf0e75b1e64b29577c7a3873cd42e23c862",
+  "symbol": "YM",
+  "why": "YM is weak overall (finalists' median val SR -0.72), so these are the least fragile passers. #423: TPO 70%, 30-min by 14:00, both sides, beyond target, 1.0W stop -- 5/5 dev years, val SR 1.07 on 141 trades, luck 96%, neighbours 0.63 all profitable. #178: range band 50%, 30-min by 14:00, both sides, far edge, extreme stop, invalidation on -- 5/5 years, val 0.84 on 156 trades, luck 94%, local 0.87 (min 0.40), perturb 0.90; rho 0.28 with #423 (cost cushion only 3.8x). Skipped #203 (rho 0.73 with #423) and #384 (neighbours 0.41, a local move at 0.07)."
+}
