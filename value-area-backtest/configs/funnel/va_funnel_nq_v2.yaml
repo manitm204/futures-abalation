@@ -1,0 +1,132 @@
+# NQ futures (E-mini Nasdaq-100) value-area "80% rule", v2, 1-minute bars: run va_nq_v2 (value_area_v2, 15,552 configs).
+#
+# Built 2026-12-11 after v1 on ES / NQ / RTY (the user: "take what we learned, shrink some stuff if we can, and then
+# make the suite even bigger ... we can have different configuration on different markets"). v1 read-outs that
+# shaped it (development 2018-2022 and validation 2023-2024 only; no holdout): the POC target lost on every market,
+# 1-minute acceptance lost on ES / NQ, the gap / prior-close filters mostly failed the trade-count gate, and the NQ /
+# ES profit came almost entirely from shorts held to the close. See src/strategies/value_area/config.py.
+# Grid: profile 3 x va 4 (50-80%) x accept 4 (15m / 30m / 2x30m / 60m) x window 2 x side 3 (both / long / short)
+# x target 3 (far / close / beyond) x stop 3 (ext / va0.5 / va1.0) x invalidate 2 x open_dist 3 (any / near / far).
+# Gates, data splits and costs are identical to v1 and the other futures funnels. No holdout reads.
+#
+# Thresholds are fixed for the duration of a run and are hashed into every run's outputs. They are NEVER
+# adjusted to hit a survivor count; zero survivors is a valid outcome.
+version: 1
+strategy: value_area_v2
+symbol: NQ
+seed: 2026121105
+
+data:
+  clean_root: data/clean
+  development: {start: 2018-01-01, end: 2022-12-31}
+  validation:  {start: 2023-01-01, end: 2024-12-31}
+  # end: null -> the actual available endpoint, recorded at access time.
+  holdout:     {start: 2025-01-01, end: null}
+  timeframes: ["1min"]
+
+data_history:
+  validation_previously_used_for_selection: true
+  validation_note: >-
+    Value-area v1 (5,184 configs) was scored on NQ 2023-2024 and those results shaped this v2 grid. No config of this value-area engine has been scored on NQ futures. NQ 2023-2024 gated many other families (mean reversion, Bollinger fades and breakouts, the BB-inside-KC squeeze, noise band, Donchian, MA crossover, Fibonacci and more) and the researcher has read those results. Treated as used for selection.
+  holdout_previously_inspected: false   # not for this line; see the note
+  holdout_note: >-
+    No metrics of this value-area engine have been computed on NQ 2025+. Other families were scored there, so the researcher has seen how that period treated intraday trading.
+metrics:
+  return_frequency: daily          # mark-to-market equity at each session close
+  periods_per_year: 252            # Sharpe = mean/std(daily) * sqrt(252)
+  risk_free_rate_annual: 0.0
+  cash_treatment: >-
+    Idle cash earns 0% and the Sharpe excess return is measured against a 0%
+    risk-free rate, so the two assumptions are consistent.
+  drawdown_basis: daily session-close mark-to-market (understates intraday DD)
+
+execution:
+  baseline: configs/execution/futures.yaml   # $2.50/contract/side + 1 tick/side slippage, unlevered whole contracts
+
+integrity:            # stage 1
+  truncation_check_sample: 40
+  truncation_points: 3
+
+trade_count:          # stage 2 -- hard gate
+  min_completed_trades: 100
+  min_trades_per_year: 10
+  min_years_meeting_floor: 4
+
+performance:          # stage 3 -- hard gate
+  min_net_return: 0.0               # strictly greater than
+  min_sharpe: 0.75                  # annualized, daily MTM returns incl. flat days
+  max_drawdown: -0.30
+  max_drawdown_source: src/experiments/validation.py::FunnelThresholds.max_dev_drawdown_pct
+
+parameter_stability:  # stage 4 -- hard gate
+  mode: local_perturbation          # gate on `local` moves below; grid neighbors are diagnostic only
+  local:
+    int_rel: 0.20                   # acceptance bracket: x0.8 / x1.2, rounded, >= 1 minute away (1m -> 2m only)
+    stop_atr_abs: 0.0               # unused (no ATR stop in this family; the field is required by the shared model)
+    va_pct_abs: 0.05                # value-area share -/+ 0.05
+    window_abs: 30                  # latest acceptance -/+ 30 minutes
+    stop_f_abs: 0.1                 # stop distance -/+ 0.1 x the value-area width (session-extreme stop: outward only)
+    open_dist_f_abs: 0.1            # v2 open-distance threshold 0.5 -/+ 0.1 x the value-area width (near / far only)
+    target_f_abs: 0.1               # v2 beyond target: far edge + (0.5 -/+ 0.1) x the value-area width
+  neighbor_mode: single_axis        # grid-neighbor diagnostic
+  min_frac_profitable: 0.70         # of the local moves, share with dev net return > 0
+  min_median_sharpe: 0.50           # median dev Sharpe of the local moves
+  prescreen:                        # big grids: fixed before the run, like every gate
+    max_configs: 3000               # if more than this many pass stage 3, cluster them first (stage-6 rules)
+    per_cluster: 3                  # and send only the best 3 per cluster by dev Sharpe into stage 4
+  perturbation:                     # diagnostic only, never a gate
+    n_per_config: 20
+    integer_rel_step: 0.15          # window, acceptance bracket
+    float_rel_step: 0.10            # value-area share, value-area stop distance (relative)
+
+time_stability:       # stage 5 -- light hard gate + diagnostics
+  min_profitable_years: 3
+  top_trades_k: 5
+  top_trades_frac: 0.05
+
+dedup:                # stage 6
+  corr_threshold: 0.80
+  return_basis: monthly
+  linkage: complete
+  reps_per_cluster: 2               # best 2 per cluster; a single-member cluster keeps its 1
+
+execution_stress:     # stage 7
+  gate_cost_multiplier: 1.5         # hard gate: positive dev net return
+  diagnostic_cost_multipliers: [2.0]
+  entry_delay_bars: 1
+  missed_entry_frac: 0.10
+  missed_entry_sims: 100
+  breakeven_max_multiplier: 25.0
+
+validation:           # stage 8 -- hard gate (frozen representatives only)
+  min_net_return: 0.0
+  min_sharpe: 0.30
+  max_drawdown: -0.30
+  min_completed_trades: 40          # project default from 2026-10-22
+
+confidence:           # stage 9 -- diagnostics only
+  dsr_threshold: 0.95
+  dsr_calibration_verified: false
+  effective_trials_method: li_ji
+  serial_dependence: lag1_effective_n
+  transfer_symbol: ES                # unchanged rules, development period only
+
+holdout:              # stage 10 -- explicit `final-test` command only
+  acceptance:
+    min_net_return: 0.0
+    min_sharpe: 0.0
+    max_drawdown: -0.30
+    min_completed_trades: null
+
+
+# Earlier, related searches. These count toward the DSR "known prior" sensitivity only.
+research_history:
+  - name: "mean reversion (NQ z-score band fade, all versions)"
+    n_configs: 141300
+    note: "A fade back toward a moving mean; the value-area rule also fades a move back into value. Results seen."
+  - name: "Bollinger Bands (NQ v1 fades and breakouts + v2 breakouts)"
+    n_configs: 19584
+    note: "Band fades and breakouts on the same futures data; results seen."
+  - name: "value-area v1 (NQ)"
+    n_configs: 5184
+    note: "The same engine; its results chose the v2 axes. Development and validation seen, holdout not."
