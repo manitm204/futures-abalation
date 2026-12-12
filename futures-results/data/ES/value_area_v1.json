@@ -1,0 +1,2227 @@
+{
+ "market": "ES",
+ "market_name": "E-mini S&P 500",
+ "strategy_key": "value_area_v1",
+ "strategy_name": "Value area 80% rule \u00b7 v1",
+ "variant": null,
+ "variant_label": null,
+ "stability_mode": "local_perturbation",
+ "validation_rules": {
+  "min_net_return": 0.0,
+  "min_sharpe": 0.3,
+  "max_drawdown": -0.3,
+  "min_completed_trades": 40
+ },
+ "run_id": "va_es_v1",
+ "generated_at": "2026-12-11T22:25:55+00:00",
+ "periods": {
+  "dev": [
+   "2018-01-01",
+   "2022-12-31"
+  ],
+  "val": [
+   "2023-01-01",
+   "2024-12-31"
+  ]
+ },
+ "strategy": {
+  "summary": "The Market Profile value-area \"80% rule\" (James Dalton): when the market opens outside the previous session's value area and is then accepted back inside it, trade toward the other side of value. Picked to be uncorrelated with the breakout / trend book: it only trades days that rotate back into value. The profile axis puts the volume profile next to Market Profile's time-at-price (TPO) and a width-matched price-only control band (centred on the previous range's midpoint), so the page answers whether the volume location of value matters.",
+  "formula": "open outside yesterday's value area \u2192 accepted back inside \u2192 trade to the POC or the far edge",
+  "rules": [
+   {
+    "label": "Profile",
+    "text": "Built from the previous day session's 1-minute bars in one-tick bins: each bar's volume spread evenly over its range (volume), or one mark per tick per 30-minute bracket (TPO). The POC is the heaviest bin; the value area grows from it one bin at a time toward the heavier side until it holds 60% or 70% of the total. Control: a band of the same median width around the previous range's midpoint."
+   },
+   {
+    "label": "Entry",
+    "text": "The session opens below VAL (long) or above VAH (short), optionally only inside the previous range or only on a gap outside it, and optionally only after a session that closed inside its value. Acceptance: the first 1-min close inside, 5-min close inside, 30-min close inside or two 30-min closes inside, by 11:30 (2 h) or by 14:00 (4.5 h); buy / sell at the next 1-minute open. One trade per session."
+   },
+   {
+    "label": "Exit",
+    "text": "Target: POC, far edge of value or none (session close) (a resting limit that needs a one-tick trade-through). Stop: beyond the session extreme, 0.25 \u00d7 value width or 0.5 \u00d7 value width, live inside each bar. Optional exit when a 30-minute bracket closes back outside value on the entry side. Everything is closed at the day session's last close. As many whole ES contracts as the account covers at full contract value (no leverage), starting from $1,000,000."
+   }
+  ],
+  "axes": [
+   {
+    "label": "Bar size",
+    "values": [
+     "1min"
+    ]
+   },
+   {
+    "label": "Profile",
+    "values": [
+     "volume profile",
+     "time at price (TPO)",
+     "range band (control)"
+    ]
+   },
+   {
+    "label": "Value-area share",
+    "values": [
+     "60%",
+     "70%"
+    ]
+   },
+   {
+    "label": "Acceptance",
+    "values": [
+     "1-min close inside",
+     "5-min close inside",
+     "30-min close inside",
+     "two 30-min closes inside"
+    ]
+   },
+   {
+    "label": "Latest acceptance",
+    "values": [
+     "by 11:30 (2 h)",
+     "by 14:00 (4.5 h)"
+    ]
+   },
+   {
+    "label": "Open location",
+    "values": [
+     "any open outside value",
+     "inside prior range",
+     "gap outside prior range"
+    ]
+   },
+   {
+    "label": "Prior close",
+    "values": [
+     "any",
+     "closed inside its value"
+    ]
+   },
+   {
+    "label": "Target",
+    "values": [
+     "POC",
+     "far edge of value",
+     "none (session close)"
+    ]
+   },
+   {
+    "label": "Stop",
+    "values": [
+     "beyond the session extreme",
+     "0.25 \u00d7 value width",
+     "0.5 \u00d7 value width"
+    ]
+   },
+   {
+    "label": "Invalidation exit",
+    "values": [
+     "off",
+     "30-min close back outside"
+    ]
+   }
+  ],
+  "grid_size": 5184,
+  "length_note": "Times are minutes from the day-session open (NYSE regular session 09:30-16:00 NY). The first session after a contract roll is skipped, and no session trades until the control band's 60-session width calibration exists. Every setting applies to every version."
+ },
+ "funnel": [
+  {
+   "name": "Start",
+   "sub": "every combination",
+   "n": 5184,
+   "why": "All 5,184 versions backtested once on 2018\u20132022 data."
+  },
+  {
+   "name": "1 \u00b7 Integrity",
+   "sub": "no cheating",
+   "n": 5184,
+   "why": "Per-trade checks on every version, with every trade re-derived by a separate bar-by-bar reference loop: each entry followed an open outside the previous value area and the first bracket close back inside it, inside the window, filled at the next open, at most one trade a session; exits came at the first stop touch, the target trade-through, the open after an invalidation close or the session close, fills were never better than the rule, and nothing was held overnight. Plus 40 random versions re-run on cut-off data. 0 failed."
+  },
+  {
+   "name": "2 \u00b7 Enough trades",
+   "sub": "\u2265100 trades, spread out",
+   "n": 2820,
+   "why": "Needs \u2265100 completed trades and \u226510 a year in \u22654 of the 5 years. Removed 2,364 (2,364 on 1min)."
+  },
+  {
+   "name": "3 \u00b7 Profit",
+   "sub": "net > 0, Sharpe \u2265 0.75",
+   "n": 11,
+   "why": "Needs a net profit, Sharpe \u2265 0.75 and drawdown no worse than 30%. Removed 2,809 (2,809 on 1min); 1,743 of them lost money."
+  },
+  {
+   "name": "4 \u00b7 Stable settings",
+   "sub": "nudged settings also work",
+   "n": 11,
+   "why": "Each setting is nudged one at a time, down and up: the value-area share by \u00b15%, the latest acceptance time by \u00b130 minutes, the acceptance bracket by \u00b120% (at least one minute) and the stop by \u00b10.1\u00d7 the value-area width. A setting that only works at one exact level fails here. At least 70% of the nudged versions must be profitable, with median Sharpe \u2265 0.5. Removed 0."
+  },
+  {
+   "name": "5 \u00b7 Time stability",
+   "sub": "\u22653 profitable years",
+   "n": 11,
+   "why": "Removed 0."
+  },
+  {
+   "name": "6 \u00b7 Remove duplicates",
+   "sub": "best 2 per group",
+   "n": 10,
+   "why": "Versions whose monthly returns correlate \u2265 0.8 form a group; the best 2 of each go on (a group of one keeps its one). 11 versions formed 7 groups; 10 of the 10 picks are distinct backtests."
+  },
+  {
+   "name": "7 \u00b7 Cost stress",
+   "sub": "profitable at 1.5\u00d7 costs",
+   "n": 10,
+   "why": "Removed 0."
+  },
+  {
+   "name": "8 \u00b7 Validation",
+   "sub": "2023\u20132024, new data",
+   "n": 2,
+   "why": "Frozen finalists run once on unseen data: needs net > 0, Sharpe \u2265 0.3, drawdown no worse than 30% and \u226540 trades."
+  }
+ ],
+ "stable": {
+  "n": 11,
+  "axes": [
+   {
+    "axis": "profile",
+    "label": "Profile",
+    "values": [
+     {
+      "v": "volume profile",
+      "n": 4,
+      "median_sharpe": 0.7595072446525954
+     },
+     {
+      "v": "time at price (TPO)",
+      "n": 4,
+      "median_sharpe": 0.8311507897804172
+     },
+     {
+      "v": "range band (control)",
+      "n": 3,
+      "median_sharpe": 0.8030506737445702
+     }
+    ]
+   },
+   {
+    "axis": "va",
+    "label": "Value-area share",
+    "values": [
+     {
+      "v": "60%",
+      "n": 7,
+      "median_sharpe": 0.8030506737445702
+     },
+     {
+      "v": "70%",
+      "n": 4,
+      "median_sharpe": 0.7973725227124734
+     }
+    ]
+   },
+   {
+    "axis": "accept",
+    "label": "Acceptance",
+    "values": [
+     {
+      "v": "1-min close inside",
+      "n": 0,
+      "median_sharpe": null
+     },
+     {
+      "v": "5-min close inside",
+      "n": 2,
+      "median_sharpe": 0.849200775363741
+     },
+     {
+      "v": "30-min close inside",
+      "n": 5,
+      "median_sharpe": 0.8256249875042128
+     },
+     {
+      "v": "two 30-min closes inside",
+      "n": 4,
+      "median_sharpe": 0.7833802192379826
+     }
+    ]
+   },
+   {
+    "axis": "window",
+    "label": "Latest acceptance",
+    "values": [
+     {
+      "v": "by 11:30 (2 h)",
+      "n": 5,
+      "median_sharpe": 0.8366765920566217
+     },
+     {
+      "v": "by 14:00 (4.5 h)",
+      "n": 6,
+      "median_sharpe": 0.7833802192379826
+     }
+    ]
+   },
+   {
+    "axis": "open_loc",
+    "label": "Open location",
+    "values": [
+     {
+      "v": "any open outside value",
+      "n": 8,
+      "median_sharpe": 0.8143378306243915
+     },
+     {
+      "v": "inside prior range",
+      "n": 3,
+      "median_sharpe": 0.7637097647313951
+     },
+     {
+      "v": "gap outside prior range",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "prior_close",
+    "label": "Prior close",
+    "values": [
+     {
+      "v": "any",
+      "n": 8,
+      "median_sharpe": 0.8198636329005959
+     },
+     {
+      "v": "closed inside its value",
+      "n": 3,
+      "median_sharpe": 0.7609460359368657
+     }
+    ]
+   },
+   {
+    "axis": "target",
+    "label": "Target",
+    "values": [
+     {
+      "v": "POC",
+      "n": 2,
+      "median_sharpe": 0.849200775363741
+     },
+     {
+      "v": "far edge of value",
+      "n": 3,
+      "median_sharpe": 0.7609460359368657
+     },
+     {
+      "v": "none (session close)",
+      "n": 6,
+      "median_sharpe": 0.8198636329005959
+     }
+    ]
+   },
+   {
+    "axis": "stop",
+    "label": "Stop",
+    "values": [
+     {
+      "v": "beyond the session extreme",
+      "n": 4,
+      "median_sharpe": 0.7932855117205393
+     },
+     {
+      "v": "0.25 \u00d7 value width",
+      "n": 7,
+      "median_sharpe": 0.8030506737445702
+     },
+     {
+      "v": "0.5 \u00d7 value width",
+      "n": 0,
+      "median_sharpe": null
+     }
+    ]
+   },
+   {
+    "axis": "invalidate",
+    "label": "Invalidation exit",
+    "values": [
+     {
+      "v": "off",
+      "n": 7,
+      "median_sharpe": 0.8256249875042128
+     },
+     {
+      "v": "30-min close back outside",
+      "n": 4,
+      "median_sharpe": 0.7805595635564476
+     }
+    ]
+   }
+  ],
+  "by_timeframe": [
+   {
+    "timeframe": "1min",
+    "n": 11,
+    "axes": [
+     {
+      "axis": "profile",
+      "label": "Profile",
+      "values": [
+       {
+        "v": "volume profile",
+        "n": 4,
+        "median_sharpe": 0.7595072446525954
+       },
+       {
+        "v": "time at price (TPO)",
+        "n": 4,
+        "median_sharpe": 0.8311507897804172
+       },
+       {
+        "v": "range band (control)",
+        "n": 3,
+        "median_sharpe": 0.8030506737445702
+       }
+      ]
+     },
+     {
+      "axis": "va",
+      "label": "Value-area share",
+      "values": [
+       {
+        "v": "60%",
+        "n": 7,
+        "median_sharpe": 0.8030506737445702
+       },
+       {
+        "v": "70%",
+        "n": 4,
+        "median_sharpe": 0.7973725227124734
+       }
+      ]
+     },
+     {
+      "axis": "accept",
+      "label": "Acceptance",
+      "values": [
+       {
+        "v": "1-min close inside",
+        "n": 0,
+        "median_sharpe": null
+       },
+       {
+        "v": "5-min close inside",
+        "n": 2,
+        "median_sharpe": 0.849200775363741
+       },
+       {
+        "v": "30-min close inside",
+        "n": 5,
+        "median_sharpe": 0.8256249875042128
+       },
+       {
+        "v": "two 30-min closes inside",
+        "n": 4,
+        "median_sharpe": 0.7833802192379826
+       }
+      ]
+     },
+     {
+      "axis": "window",
+      "label": "Latest acceptance",
+      "values": [
+       {
+        "v": "by 11:30 (2 h)",
+        "n": 5,
+        "median_sharpe": 0.8366765920566217
+       },
+       {
+        "v": "by 14:00 (4.5 h)",
+        "n": 6,
+        "median_sharpe": 0.7833802192379826
+       }
+      ]
+     },
+     {
+      "axis": "open_loc",
+      "label": "Open location",
+      "values": [
+       {
+        "v": "any open outside value",
+        "n": 8,
+        "median_sharpe": 0.8143378306243915
+       },
+       {
+        "v": "inside prior range",
+        "n": 3,
+        "median_sharpe": 0.7637097647313951
+       },
+       {
+        "v": "gap outside prior range",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "prior_close",
+      "label": "Prior close",
+      "values": [
+       {
+        "v": "any",
+        "n": 8,
+        "median_sharpe": 0.8198636329005959
+       },
+       {
+        "v": "closed inside its value",
+        "n": 3,
+        "median_sharpe": 0.7609460359368657
+       }
+      ]
+     },
+     {
+      "axis": "target",
+      "label": "Target",
+      "values": [
+       {
+        "v": "POC",
+        "n": 2,
+        "median_sharpe": 0.849200775363741
+       },
+       {
+        "v": "far edge of value",
+        "n": 3,
+        "median_sharpe": 0.7609460359368657
+       },
+       {
+        "v": "none (session close)",
+        "n": 6,
+        "median_sharpe": 0.8198636329005959
+       }
+      ]
+     },
+     {
+      "axis": "stop",
+      "label": "Stop",
+      "values": [
+       {
+        "v": "beyond the session extreme",
+        "n": 4,
+        "median_sharpe": 0.7932855117205393
+       },
+       {
+        "v": "0.25 \u00d7 value width",
+        "n": 7,
+        "median_sharpe": 0.8030506737445702
+       },
+       {
+        "v": "0.5 \u00d7 value width",
+        "n": 0,
+        "median_sharpe": null
+       }
+      ]
+     },
+     {
+      "axis": "invalidate",
+      "label": "Invalidation exit",
+      "values": [
+       {
+        "v": "off",
+        "n": 7,
+        "median_sharpe": 0.8256249875042128
+       },
+       {
+        "v": "30-min close back outside",
+        "n": 4,
+        "median_sharpe": 0.7805595635564476
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "ablation": [
+  {
+   "axis": "profile",
+   "label": "Profile",
+   "values": [
+    {
+     "v": "volume profile",
+     "n": 1728,
+     "pct_profitable": 0.5017361111111112,
+     "median_sharpe": 0.009984577566182515,
+     "p90_sharpe": 0.4010488964038381,
+     "n_stage3": 4,
+     "n_survivors": 4
+    },
+    {
+     "v": "time at price (TPO)",
+     "n": 1728,
+     "pct_profitable": 0.44155092592592593,
+     "median_sharpe": -0.04921129556682029,
+     "p90_sharpe": 0.3779839114101694,
+     "n_stage3": 4,
+     "n_survivors": 4
+    },
+    {
+     "v": "range band (control)",
+     "n": 1728,
+     "pct_profitable": 0.3038194444444444,
+     "median_sharpe": -0.26646848289961234,
+     "p90_sharpe": 0.30934348887469504,
+     "n_stage3": 3,
+     "n_survivors": 2
+    }
+   ]
+  },
+  {
+   "axis": "va",
+   "label": "Value-area share",
+   "values": [
+    {
+     "v": "60%",
+     "n": 2592,
+     "pct_profitable": 0.41242283950617287,
+     "median_sharpe": -0.07468696530792886,
+     "p90_sharpe": 0.36173483241431303,
+     "n_stage3": 7,
+     "n_survivors": 6
+    },
+    {
+     "v": "70%",
+     "n": 2592,
+     "pct_profitable": 0.41898148148148145,
+     "median_sharpe": -0.07610892984590117,
+     "p90_sharpe": 0.37787745251088484,
+     "n_stage3": 4,
+     "n_survivors": 4
+    }
+   ]
+  },
+  {
+   "axis": "accept",
+   "label": "Acceptance",
+   "values": [
+    {
+     "v": "1-min close inside",
+     "n": 1296,
+     "pct_profitable": 0.30709876543209874,
+     "median_sharpe": -0.18466570728721238,
+     "p90_sharpe": 0.2592803664417755,
+     "n_stage3": 0,
+     "n_survivors": 0
+    },
+    {
+     "v": "5-min close inside",
+     "n": 1296,
+     "pct_profitable": 0.3587962962962963,
+     "median_sharpe": -0.10534628288238178,
+     "p90_sharpe": 0.25102467200253287,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "30-min close inside",
+     "n": 1296,
+     "pct_profitable": 0.5594135802469136,
+     "median_sharpe": 0.0895018263407731,
+     "p90_sharpe": 0.49992842069314203,
+     "n_stage3": 5,
+     "n_survivors": 5
+    },
+    {
+     "v": "two 30-min closes inside",
+     "n": 1296,
+     "pct_profitable": 0.4375,
+     "median_sharpe": -0.06531506602674128,
+     "p90_sharpe": 0.37742657937509855,
+     "n_stage3": 4,
+     "n_survivors": 3
+    }
+   ]
+  },
+  {
+   "axis": "window",
+   "label": "Latest acceptance",
+   "values": [
+    {
+     "v": "by 11:30 (2 h)",
+     "n": 2592,
+     "pct_profitable": 0.4498456790123457,
+     "median_sharpe": -0.045654075690034344,
+     "p90_sharpe": 0.4064787625705968,
+     "n_stage3": 5,
+     "n_survivors": 5
+    },
+    {
+     "v": "by 14:00 (4.5 h)",
+     "n": 2592,
+     "pct_profitable": 0.38155864197530864,
+     "median_sharpe": -0.10321401397298093,
+     "p90_sharpe": 0.32948138218810696,
+     "n_stage3": 6,
+     "n_survivors": 5
+    }
+   ]
+  },
+  {
+   "axis": "open_loc",
+   "label": "Open location",
+   "values": [
+    {
+     "v": "any open outside value",
+     "n": 1728,
+     "pct_profitable": 0.39814814814814814,
+     "median_sharpe": -0.10629908411670477,
+     "p90_sharpe": 0.3804516671428959,
+     "n_stage3": 8,
+     "n_survivors": 8
+    },
+    {
+     "v": "inside prior range",
+     "n": 1728,
+     "pct_profitable": 0.4074074074074074,
+     "median_sharpe": -0.08836222215874548,
+     "p90_sharpe": 0.3533147852667197,
+     "n_stage3": 3,
+     "n_survivors": 2
+    },
+    {
+     "v": "gap outside prior range",
+     "n": 1728,
+     "pct_profitable": 0.44155092592592593,
+     "median_sharpe": -0.041311827720383276,
+     "p90_sharpe": 0.37242908637520894,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "prior_close",
+   "label": "Prior close",
+   "values": [
+    {
+     "v": "any",
+     "n": 2592,
+     "pct_profitable": 0.36959876543209874,
+     "median_sharpe": -0.1403004580508159,
+     "p90_sharpe": 0.35477176239994357,
+     "n_stage3": 8,
+     "n_survivors": 7
+    },
+    {
+     "v": "closed inside its value",
+     "n": 2592,
+     "pct_profitable": 0.4618055555555556,
+     "median_sharpe": -0.028759243309781878,
+     "p90_sharpe": 0.3755921587968072,
+     "n_stage3": 3,
+     "n_survivors": 3
+    }
+   ]
+  },
+  {
+   "axis": "target",
+   "label": "Target",
+   "values": [
+    {
+     "v": "POC",
+     "n": 1728,
+     "pct_profitable": 0.1875,
+     "median_sharpe": -0.39411717859296536,
+     "p90_sharpe": 0.17432065248418332,
+     "n_stage3": 2,
+     "n_survivors": 2
+    },
+    {
+     "v": "far edge of value",
+     "n": 1728,
+     "pct_profitable": 0.4496527777777778,
+     "median_sharpe": -0.04385738665830882,
+     "p90_sharpe": 0.36387646100022786,
+     "n_stage3": 3,
+     "n_survivors": 3
+    },
+    {
+     "v": "none (session close)",
+     "n": 1728,
+     "pct_profitable": 0.6099537037037037,
+     "median_sharpe": 0.09143319578761541,
+     "p90_sharpe": 0.4662394681060479,
+     "n_stage3": 6,
+     "n_survivors": 5
+    }
+   ]
+  },
+  {
+   "axis": "stop",
+   "label": "Stop",
+   "values": [
+    {
+     "v": "beyond the session extreme",
+     "n": 1728,
+     "pct_profitable": 0.4722222222222222,
+     "median_sharpe": -0.021729774675994705,
+     "p90_sharpe": 0.38855390019820596,
+     "n_stage3": 4,
+     "n_survivors": 4
+    },
+    {
+     "v": "0.25 \u00d7 value width",
+     "n": 1728,
+     "pct_profitable": 0.35532407407407407,
+     "median_sharpe": -0.1849237335657487,
+     "p90_sharpe": 0.35472874649605607,
+     "n_stage3": 7,
+     "n_survivors": 6
+    },
+    {
+     "v": "0.5 \u00d7 value width",
+     "n": 1728,
+     "pct_profitable": 0.4195601851851852,
+     "median_sharpe": -0.06322559510958714,
+     "p90_sharpe": 0.35294960757199595,
+     "n_stage3": 0,
+     "n_survivors": 0
+    }
+   ]
+  },
+  {
+   "axis": "invalidate",
+   "label": "Invalidation exit",
+   "values": [
+    {
+     "v": "off",
+     "n": 2592,
+     "pct_profitable": 0.44637345679012347,
+     "median_sharpe": -0.04369770485650458,
+     "p90_sharpe": 0.3940264343379266,
+     "n_stage3": 7,
+     "n_survivors": 6
+    },
+    {
+     "v": "30-min close back outside",
+     "n": 2592,
+     "pct_profitable": 0.38503086419753085,
+     "median_sharpe": -0.11929025090507611,
+     "p90_sharpe": 0.34064024255828157,
+     "n_stage3": 4,
+     "n_survivors": 4
+    }
+   ]
+  }
+ ],
+ "length_map": {
+  "title": "Acceptance \u00d7 Target",
+  "pair_text": "acceptance and target",
+  "corner": "Accept \u2193 \u00b7 Target \u2192",
+  "row_short": "accept",
+  "col_short": "target",
+  "order": 1,
+  "fixed": {
+   "Profile": "volume profile",
+   "Value-area share": "60%",
+   "Latest acceptance": "by 11:30 (2 h)",
+   "Open location": "inside prior range",
+   "Prior close": "any",
+   "Stop": "beyond the session extreme",
+   "Invalidation exit": "off"
+  },
+  "center": [
+   "5-min close inside",
+   "POC"
+  ],
+  "rows": [
+   "1-min close inside",
+   "5-min close inside",
+   "30-min close inside",
+   "two 30-min closes inside"
+  ],
+  "cols": [
+   "POC",
+   "far edge of value",
+   "none (session close)"
+  ],
+  "sharpe": [
+   [
+    0.6807481028534528,
+    0.47950230878684574,
+    0.26075844541664894
+   ],
+   [
+    0.943234300841894,
+    0.46868801122713,
+    0.31942305571867763
+   ],
+   [
+    0.016451946221991275,
+    0.2859012398585794,
+    0.11298473381037435
+   ],
+   [
+    0.9417488023222033,
+    0.47279144790957095,
+    -0.22063662418743202
+   ]
+  ],
+  "trades": [
+   [
+    216,
+    228,
+    229
+   ],
+   [
+    184,
+    214,
+    214
+   ],
+   [
+    112,
+    156,
+    158
+   ],
+   [
+    56,
+    90,
+    90
+   ]
+  ]
+ },
+ "luck": {
+  "n_sims": 100,
+  "levels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "method": "Per bar size and acceptance rule: random trades at random times, never overlapping, covering the target share of the validation window's day-session bars, every trade inside one session (closed by its last bar). Trade lengths are drawn from that group's own validation trades; each trade is long with the group's actual long share (1.0 for long-only, 0.0 for short-only), else short. Same fills, slippage, commission and whole-contract sizing as the strategy; scored with the same daily-Sharpe and time-in-market code.",
+  "curves": [
+   {
+    "timeframe": "two 30-min closes inside \u00b7 49% long",
+    "match": {
+     "accept": "two 30-min closes inside"
+    },
+    "rows": [
+     {
+      "actual_exposure": 0.010032584154351397,
+      "exposure_pct": 1,
+      "frac_profitable": 0.43,
+      "mean_return": -0.003569049999999997,
+      "mean_sharpe": -0.17714941607198764,
+      "mean_trades": 27.97,
+      "median_return": -0.0017837500000000284,
+      "median_sharpe": -0.1269850774366337,
+      "p10_return": -0.020206999999999975,
+      "p10_sharpe": -1.0730278741577037,
+      "p90_return": 0.009307250000000017,
+      "p90_sharpe": 0.5330849910414871
+     },
+     {
+      "actual_exposure": 0.020061319786535307,
+      "exposure_pct": 2,
+      "frac_profitable": 0.44,
+      "mean_return": -0.004333800000000001,
+      "mean_sharpe": -0.18130521438296923,
+      "mean_trades": 51.68,
+      "median_return": -0.0030062500000000436,
+      "median_sharpe": -0.13826029393921513,
+      "p10_return": -0.027573500000000008,
+      "p10_sharpe": -1.1401957651086692,
+      "p90_return": 0.014706250000000054,
+      "p90_sharpe": 0.6022202105387064
+     },
+     {
+      "actual_exposure": 0.030064142036124793,
+      "exposure_pct": 3,
+      "frac_profitable": 0.28,
+      "mean_return": -0.010797300000000001,
+      "mean_sharpe": -0.3669632651444449,
+      "mean_trades": 79.25,
+      "median_return": -0.010189999999999977,
+      "median_sharpe": -0.30520743812275375,
+      "p10_return": -0.03269475000000003,
+      "p10_sharpe": -1.1359218462360565,
+      "p90_return": 0.013682500000000049,
+      "p90_sharpe": 0.48278785341462427
+     },
+     {
+      "actual_exposure": 0.04008169129720854,
+      "exposure_pct": 4,
+      "frac_profitable": 0.38,
+      "mean_return": -0.010964774999999996,
+      "mean_sharpe": -0.32093200709205255,
+      "mean_trades": 104.3,
+      "median_return": -0.009877499999999984,
+      "median_sharpe": -0.3012139453222501,
+      "p10_return": -0.0461605,
+      "p10_sharpe": -1.268144494936238,
+      "p90_return": 0.01656924999999994,
+      "p90_sharpe": 0.5275037816234098
+     }
+    ],
+    "trade_bars": [
+     24.0,
+     74.1011673151751
+    ],
+    "p_long": 0.48638132295719844
+   },
+   {
+    "timeframe": "30-min close inside \u00b7 47% long",
+    "match": {
+     "accept": "30-min close inside"
+    },
+    "rows": [
+     {
+      "actual_exposure": 0.029915537766830872,
+      "exposure_pct": 3,
+      "frac_profitable": 0.35,
+      "mean_return": -0.0074140000000000005,
+      "mean_sharpe": -0.24636468245771537,
+      "mean_trades": 58.71,
+      "median_return": -0.00732499999999997,
+      "median_sharpe": -0.261810269510153,
+      "p10_return": -0.032833250000000015,
+      "p10_sharpe": -1.156669223096164,
+      "p90_return": 0.0189884999999999,
+      "p90_sharpe": 0.7328326938393065
+     },
+     {
+      "actual_exposure": 0.03999769088669951,
+      "exposure_pct": 4,
+      "frac_profitable": 0.33,
+      "mean_return": -0.011829999999999993,
+      "mean_sharpe": -0.34730189932003463,
+      "mean_trades": 79.89,
+      "median_return": -0.013492499999999963,
+      "median_sharpe": -0.39473545314344266,
+      "p10_return": -0.04364675000000001,
+      "p10_sharpe": -1.2763777306646427,
+      "p90_return": 0.020268750000000085,
+      "p90_sharpe": 0.6586259862176386
+     },
+     {
+      "actual_exposure": 0.05004300082101807,
+      "exposure_pct": 5,
+      "frac_profitable": 0.34,
+      "mean_return": -0.009850125000000005,
+      "mean_sharpe": -0.25292614454854134,
+      "mean_trades": 99.6,
+      "median_return": -0.00936625000000002,
+      "median_sharpe": -0.20419255156681526,
+      "p10_return": -0.042077749999999955,
+      "p10_sharpe": -1.0201635400496933,
+      "p90_return": 0.022594499999999944,
+      "p90_sharpe": 0.6549044718416029
+     },
+     {
+      "actual_exposure": 0.06002052545155993,
+      "exposure_pct": 6,
+      "frac_profitable": 0.29,
+      "mean_return": -0.017485775000000005,
+      "mean_sharpe": -0.4283496760196664,
+      "mean_trades": 118.38,
+      "median_return": -0.016053749999999978,
+      "median_sharpe": -0.4076319991067858,
+      "p10_return": -0.05628325000000001,
+      "p10_sharpe": -1.4579285478741781,
+      "p90_return": 0.02494075000000005,
+      "p90_sharpe": 0.5810391546605133
+     }
+    ],
+    "trade_bars": [
+     34.5,
+     99.05947136563877
+    ],
+    "p_long": 0.473568281938326
+   },
+   {
+    "timeframe": "5-min close inside \u00b7 50% long",
+    "match": {
+     "accept": "5-min close inside"
+    },
+    "rows": [
+     {
+      "actual_exposure": 0.030028479064039413,
+      "exposure_pct": 3,
+      "frac_profitable": 0.36,
+      "mean_return": -0.009662299999999995,
+      "mean_sharpe": -0.3434926694193882,
+      "mean_trades": 98.74,
+      "median_return": -0.007252499999999995,
+      "median_sharpe": -0.23265149957625014,
+      "p10_return": -0.041364500000000026,
+      "p10_sharpe": -1.3358514960304264,
+      "p90_return": 0.017927749999999985,
+      "p90_sharpe": 0.5061749207323706
+     }
+    ],
+    "trade_bars": [
+     19.0,
+     59.43157894736842
+    ],
+    "p_long": 0.5
+   }
+  ],
+  "text": "For every whole-percent time in market in each group's 2023\u20132024 range, 100 random runs trade ES at random times on random days. Each group is one acceptance rule. The random trades never overlap and stay inside one session, closing by its last bar. Their lengths are drawn from that group's own finalist trades, so trade counts and costs match. Each is long with the group's actual long share of trades, otherwise short. They pay the same costs and use the same sizing and Sharpe math as the strategy."
+ },
+ "finalists": [
+  {
+   "order": 1,
+   "group": 1,
+   "config_id": "cfg_3a96",
+   "settings": {
+    "profile": "volume profile",
+    "va": "60%",
+    "accept": "5-min close inside",
+    "window": "by 11:30 (2 h)",
+    "open_loc": "inside prior range",
+    "prior_close": "any",
+    "target": "POC",
+    "stop": "beyond the session extreme",
+    "invalidate": "off"
+   },
+   "dev": {
+    "net_return": 0.09533750000000007,
+    "cagr": 0.01839409796316427,
+    "sharpe": 0.943234300841894,
+    "max_drawdown": -0.01817054983259092,
+    "exposure": 0.016522302655384673,
+    "win_rate": 0.6847826086956522,
+    "profit_factor": 1.6113925674159104,
+    "n_completed_trades": 184.0,
+    "turnover_annual": 83.59289070939475
+   },
+   "val": {
+    "net_return": 0.012564620493683343,
+    "cagr": 0.006287728817225835,
+    "sharpe": 0.49372075284420747,
+    "max_drawdown": -0.01401441924992608,
+    "exposure": 0.025985221674876848,
+    "win_rate": 0.6292134831460674,
+    "profit_factor": 1.2066596591335685,
+    "n_completed_trades": 89.0,
+    "turnover_annual": 90.42562247527712
+   },
+   "status": "pass",
+   "reasons": [],
+   "exits": {
+    "target": 128,
+    "inval": 0,
+    "eod": 3,
+    "stop": 53
+   },
+   "stress_1_5x": 0.07966000000000006,
+   "breakeven_cost_x": 4.0661888328466524,
+   "transfer_sharpe": -0.19679872499244888,
+   "neighbor_median_sharpe": 0.5872423067726201,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.8585763369503432,
+   "local_detail": [
+    {
+     "move": "va=0.55",
+     "sharpe": 0.44073724218476473,
+     "net_return": 0.03772500000000001,
+     "trades": 194
+    },
+    {
+     "move": "va=0.65",
+     "sharpe": 0.8937031927661356,
+     "net_return": 0.09848499999999993,
+     "trades": 172
+    },
+    {
+     "move": "window=90",
+     "sharpe": 0.7464638640360339,
+     "net_return": 0.06991250000000004,
+     "trades": 172
+    },
+    {
+     "move": "window=150",
+     "sharpe": 0.8888744147482766,
+     "net_return": 0.08987250000000002,
+     "trades": 189
+    },
+    {
+     "move": "accept_m=4",
+     "sharpe": 0.8585763369503432,
+     "net_return": 0.08617000000000008,
+     "trades": 189
+    },
+    {
+     "move": "accept_m=6",
+     "sharpe": 1.1132070494307647,
+     "net_return": 0.11104000000000003,
+     "trades": 182
+    },
+    {
+     "move": "stop_f=0.1",
+     "sharpe": 0.8557549904211805,
+     "net_return": 0.08868624999999986,
+     "trades": 184
+    }
+   ],
+   "dsr": 0.15585286010584543,
+   "luck": {
+    "exposure_level": 3,
+    "luck_pct_sharpe": 0.88,
+    "luck_pct_return": 0.84
+   }
+  },
+  {
+   "order": 2,
+   "group": 6,
+   "config_id": "cfg_f3d1",
+   "settings": {
+    "profile": "time at price (TPO)",
+    "va": "60%",
+    "accept": "30-min close inside",
+    "window": "by 14:00 (4.5 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "closed inside its value",
+    "target": "far edge of value",
+    "stop": "beyond the session extreme",
+    "invalidate": "off"
+   },
+   "dev": {
+    "net_return": 0.0744800000000001,
+    "cagr": 0.014482648310163437,
+    "sharpe": 0.8256249875042128,
+    "max_drawdown": -0.023158040633409982,
+    "exposure": 0.02170877652778147,
+    "win_rate": 0.6747967479674797,
+    "profit_factor": 1.6307320997586485,
+    "n_completed_trades": 123.0,
+    "turnover_annual": 56.72276818424468
+   },
+   "val": {
+    "net_return": -0.0030410058819150265,
+    "cagr": -0.0015277184264732568,
+    "sharpe": -0.09185576592778683,
+    "max_drawdown": -0.02056457436833281,
+    "exposure": 0.034924055829228244,
+    "win_rate": 0.6197183098591549,
+    "profit_factor": 0.9568247885835095,
+    "n_completed_trades": 71.0,
+    "turnover_annual": 72.65794895330565
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "net_return -0.0030 <= 0.0",
+    "sharpe -0.092 < 0.3"
+   ],
+   "exits": {
+    "target": 82,
+    "inval": 0,
+    "eod": 17,
+    "stop": 24
+   },
+   "stress_1_5x": 0.06366500000000008,
+   "breakeven_cost_x": 4.512183525496259,
+   "transfer_sharpe": -0.29472509008735964,
+   "neighbor_median_sharpe": 0.5664711503468995,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.7267428514876655,
+   "local_detail": [
+    {
+     "move": "va=0.55",
+     "sharpe": 0.39984069488835805,
+     "net_return": 0.0317075,
+     "trades": 121
+    },
+    {
+     "move": "va=0.65",
+     "sharpe": 0.8226709277339538,
+     "net_return": 0.08421499999999993,
+     "trades": 125
+    },
+    {
+     "move": "window=240",
+     "sharpe": 0.8048237856848005,
+     "net_return": 0.07253250000000011,
+     "trades": 121
+    },
+    {
+     "move": "window=300",
+     "sharpe": 0.749896151618625,
+     "net_return": 0.06804999999999994,
+     "trades": 126
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": 0.23214640793817337,
+     "net_return": 0.022380000000000067,
+     "trades": 132
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.09721315879008678,
+     "net_return": 0.007584999999999953,
+     "trades": 118
+    },
+    {
+     "move": "stop_f=0.1",
+     "sharpe": 0.7267428514876655,
+     "net_return": 0.06712375000000015,
+     "trades": 123
+    }
+   ],
+   "dsr": 0.11919018579005458,
+   "luck": {
+    "exposure_level": 3,
+    "luck_pct_sharpe": 0.61,
+    "luck_pct_return": 0.62
+   }
+  },
+  {
+   "order": 3,
+   "group": 1,
+   "config_id": "cfg_c50b",
+   "settings": {
+    "profile": "volume profile",
+    "va": "60%",
+    "accept": "5-min close inside",
+    "window": "by 14:00 (4.5 h)",
+    "open_loc": "inside prior range",
+    "prior_close": "any",
+    "target": "POC",
+    "stop": "beyond the session extreme",
+    "invalidate": "off"
+   },
+   "dev": {
+    "net_return": 0.08100250000000009,
+    "cagr": 0.01571230368733101,
+    "sharpe": 0.7551672498855879,
+    "max_drawdown": -0.03437002263391731,
+    "exposure": 0.020167349133304847,
+    "win_rate": 0.685,
+    "profit_factor": 1.448320234669028,
+    "n_completed_trades": 200.0,
+    "turnover_annual": 90.88141331719416
+   },
+   "val": {
+    "net_return": 0.006517098711612546,
+    "cagr": 0.0032662398431020367,
+    "sharpe": 0.21322312477555444,
+    "max_drawdown": -0.023674735704401928,
+    "exposure": 0.03195812807881773,
+    "win_rate": 0.6237623762376238,
+    "profit_factor": 1.0807102964341972,
+    "n_completed_trades": 101.0,
+    "turnover_annual": 102.48057659014813
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.213 < 0.3"
+   ],
+   "exits": {
+    "target": 138,
+    "inval": 0,
+    "eod": 6,
+    "stop": 56
+   },
+   "stress_1_5x": 0.06309750000000003,
+   "breakeven_cost_x": 3.3730932954948556,
+   "transfer_sharpe": 0.09009150632843187,
+   "neighbor_median_sharpe": 0.5380486715273906,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6998242951313998,
+   "local_detail": [
+    {
+     "move": "va=0.55",
+     "sharpe": 0.19254627873136507,
+     "net_return": 0.017947500000000005,
+     "trades": 216
+    },
+    {
+     "move": "va=0.65",
+     "sharpe": 0.6998242951313998,
+     "net_return": 0.08120250000000007,
+     "trades": 194
+    },
+    {
+     "move": "window=240",
+     "sharpe": 0.9130511390362666,
+     "net_return": 0.09360750000000007,
+     "trades": 196
+    },
+    {
+     "move": "window=300",
+     "sharpe": 0.6020520141184865,
+     "net_return": 0.06528,
+     "trades": 203
+    },
+    {
+     "move": "accept_m=4",
+     "sharpe": 0.7148944715660349,
+     "net_return": 0.07669250000000005,
+     "trades": 204
+    },
+    {
+     "move": "accept_m=6",
+     "sharpe": 0.8036434874220377,
+     "net_return": 0.08771250000000008,
+     "trades": 200
+    },
+    {
+     "move": "stop_f=0.1",
+     "sharpe": 0.6165106730605797,
+     "net_return": 0.0688337499999998,
+     "trades": 200
+    }
+   ],
+   "dsr": 0.08647631384001309,
+   "luck": {
+    "exposure_level": 3,
+    "luck_pct_sharpe": 0.73,
+    "luck_pct_return": 0.75
+   }
+  },
+  {
+   "order": 4,
+   "group": 5,
+   "config_id": "cfg_b8f6",
+   "settings": {
+    "profile": "volume profile",
+    "va": "60%",
+    "accept": "30-min close inside",
+    "window": "by 14:00 (4.5 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "closed inside its value",
+    "target": "far edge of value",
+    "stop": "beyond the session extreme",
+    "invalidate": "off"
+   },
+   "dev": {
+    "net_return": 0.08653500000000003,
+    "cagr": 0.016750676151091604,
+    "sharpe": 0.7609460359368657,
+    "max_drawdown": -0.021215592443724507,
+    "exposure": 0.03691861713110515,
+    "win_rate": 0.6792452830188679,
+    "profit_factor": 1.4904222159251912,
+    "n_completed_trades": 159.0,
+    "turnover_annual": 72.76840111529343
+   },
+   "val": {
+    "net_return": 0.003032576032985679,
+    "cagr": 0.0015211811956177268,
+    "sharpe": 0.08596885209048787,
+    "max_drawdown": -0.02366996529310683,
+    "exposure": 0.050384852216748766,
+    "win_rate": 0.6373626373626373,
+    "profit_factor": 1.0307362235022504,
+    "n_completed_trades": 91.0,
+    "turnover_annual": 92.66286384678907
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.086 < 0.3"
+   ],
+   "exits": {
+    "target": 104,
+    "inval": 0,
+    "eod": 28,
+    "stop": 27
+   },
+   "stress_1_5x": 0.07283499999999998,
+   "breakeven_cost_x": 4.071400433326768,
+   "transfer_sharpe": 0.07968272927310452,
+   "neighbor_median_sharpe": 0.46003453734791766,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6866296741607049,
+   "local_detail": [
+    {
+     "move": "va=0.55",
+     "sharpe": 0.36038895134519,
+     "net_return": 0.03592749999999989,
+     "trades": 155
+    },
+    {
+     "move": "va=0.65",
+     "sharpe": 0.7197778084193529,
+     "net_return": 0.0913275,
+     "trades": 167
+    },
+    {
+     "move": "window=240",
+     "sharpe": 0.7630750930235731,
+     "net_return": 0.08678249999999998,
+     "trades": 156
+    },
+    {
+     "move": "window=300",
+     "sharpe": 0.7632665274718788,
+     "net_return": 0.08762500000000006,
+     "trades": 163
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": 0.18475998987738584,
+     "net_return": 0.020070000000000032,
+     "trades": 171
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.368767914081686,
+     "net_return": 0.03713250000000001,
+     "trades": 149
+    },
+    {
+     "move": "stop_f=0.1",
+     "sharpe": 0.6866296741607049,
+     "net_return": 0.07966249999999997,
+     "trades": 159
+    }
+   ],
+   "dsr": 0.09251627931889833,
+   "luck": {
+    "exposure_level": 5,
+    "luck_pct_sharpe": 0.69,
+    "luck_pct_return": 0.69
+   }
+  },
+  {
+   "order": 5,
+   "group": 3,
+   "config_id": "cfg_9603",
+   "settings": {
+    "profile": "time at price (TPO)",
+    "va": "70%",
+    "accept": "30-min close inside",
+    "window": "by 11:30 (2 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "closed inside its value",
+    "target": "none (session close)",
+    "stop": "0.25 \u00d7 value width",
+    "invalidate": "30-min close back outside"
+   },
+   "dev": {
+    "net_return": 0.09118500000000007,
+    "cagr": 0.01762014990468863,
+    "sharpe": 0.7577300793555246,
+    "max_drawdown": -0.011725381971419147,
+    "exposure": 0.017693705701850325,
+    "win_rate": 0.1782178217821782,
+    "profit_factor": 1.9656103566039234,
+    "n_completed_trades": 101.0,
+    "turnover_annual": 46.17737258592038
+   },
+   "val": {
+    "net_return": 0.031375866603738034,
+    "cagr": 0.015629272284324536,
+    "sharpe": 0.7292660836340665,
+    "max_drawdown": -0.012663494864876612,
+    "exposure": 0.032722701149425285,
+    "win_rate": 0.1935483870967742,
+    "profit_factor": 1.6256381557157051,
+    "n_completed_trades": 62.0,
+    "turnover_annual": 64.5467629292967
+   },
+   "status": "pass",
+   "reasons": [],
+   "exits": {
+    "target": 0,
+    "inval": 5,
+    "eod": 18,
+    "stop": 78
+   },
+   "stress_1_5x": 0.08281500000000008,
+   "breakeven_cost_x": 6.49369413493327,
+   "transfer_sharpe": 0.7251656319369215,
+   "neighbor_median_sharpe": 0.3764518438627791,
+   "local_frac_profitable": 0.875,
+   "local_median_sharpe": 0.6730138654916922,
+   "local_detail": [
+    {
+     "move": "va=0.65",
+     "sharpe": 0.7368101692054037,
+     "net_return": 0.08644625000000006,
+     "trades": 93
+    },
+    {
+     "move": "va=0.75",
+     "sharpe": 0.8137365588182255,
+     "net_return": 0.1012081250000001,
+     "trades": 107
+    },
+    {
+     "move": "window=90",
+     "sharpe": 0.7487835245101291,
+     "net_return": 0.08902937499999997,
+     "trades": 91
+    },
+    {
+     "move": "window=150",
+     "sharpe": 0.6457389704529243,
+     "net_return": 0.07793812499999997,
+     "trades": 112
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": -0.2058828222236755,
+     "net_return": -0.01885062500000001,
+     "trades": 113
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.46537326207292046,
+     "net_return": 0.046719374999999896,
+     "trades": 95
+    },
+    {
+     "move": "stop_f=0.15",
+     "sharpe": 0.6579114045795176,
+     "net_return": 0.07235125000000031,
+     "trades": 101
+    },
+    {
+     "move": "stop_f=0.35",
+     "sharpe": 0.6881163264038668,
+     "net_return": 0.08533875000000002,
+     "trades": 101
+    }
+   ],
+   "dsr": 0.036258123895120904,
+   "luck": {
+    "exposure_level": 3,
+    "luck_pct_sharpe": 0.89,
+    "luck_pct_return": 0.98
+   }
+  },
+  {
+   "order": 6,
+   "group": 0,
+   "config_id": "cfg_328a",
+   "settings": {
+    "profile": "range band (control)",
+    "va": "60%",
+    "accept": "two 30-min closes inside",
+    "window": "by 14:00 (4.5 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "any",
+    "target": "none (session close)",
+    "stop": "0.25 \u00d7 value width",
+    "invalidate": "off"
+   },
+   "dev": {
+    "net_return": 0.168995735418505,
+    "cagr": 0.0317473399935666,
+    "sharpe": 0.8719361020251912,
+    "max_drawdown": -0.029599442452427405,
+    "exposure": 0.039727531242525406,
+    "win_rate": 0.19823788546255505,
+    "profit_factor": 1.6727690845173655,
+    "n_completed_trades": 227.0,
+    "turnover_annual": 104.04723246703198
+   },
+   "val": {
+    "net_return": 0.009017718748426384,
+    "cagr": 0.004516703726689997,
+    "sharpe": 0.22754114585590662,
+    "max_drawdown": -0.02558634193599496,
+    "exposure": 0.04178981937602627,
+    "win_rate": 0.18,
+    "profit_factor": 1.1092448790805982,
+    "n_completed_trades": 100.0,
+    "turnover_annual": 103.26777515296801
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.228 < 0.3"
+   ],
+   "exits": {
+    "target": 0,
+    "inval": 0,
+    "eod": 46,
+    "stop": 181
+   },
+   "stress_1_5x": 0.1468293344929772,
+   "breakeven_cost_x": 5.316173126074902,
+   "transfer_sharpe": 0.8026821467710431,
+   "neighbor_median_sharpe": 0.3245644518936396,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6630536995363325,
+   "local_detail": [
+    {
+     "move": "va=0.55",
+     "sharpe": 0.6924009923215576,
+     "net_return": 0.12094273782537757,
+     "trades": 217
+    },
+    {
+     "move": "va=0.65",
+     "sharpe": 0.5382040983641126,
+     "net_return": 0.0902144322489764,
+     "trades": 223
+    },
+    {
+     "move": "window=240",
+     "sharpe": 0.8711070917324314,
+     "net_return": 0.16585162896671268,
+     "trades": 219
+    },
+    {
+     "move": "window=300",
+     "sharpe": 0.8443228473606783,
+     "net_return": 0.1634561164052648,
+     "trades": 234
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": 0.7596734034776073,
+     "net_return": 0.13033628862802615,
+     "trades": 247
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.5708569518980875,
+     "net_return": 0.09708020113618154,
+     "trades": 194
+    },
+    {
+     "move": "stop_f=0.15",
+     "sharpe": 0.2761236764063528,
+     "net_return": 0.0342003586541495,
+     "trades": 227
+    },
+    {
+     "move": "stop_f=0.35",
+     "sharpe": 0.6337064067511073,
+     "net_return": 0.12513873533818098,
+     "trades": 227
+    }
+   ],
+   "dsr": 0.07847774813740797,
+   "luck": {
+    "exposure_level": 4,
+    "luck_pct_sharpe": 0.75,
+    "luck_pct_return": 0.79
+   }
+  },
+  {
+   "order": 7,
+   "group": 2,
+   "config_id": "cfg_dbba",
+   "settings": {
+    "profile": "time at price (TPO)",
+    "va": "70%",
+    "accept": "30-min close inside",
+    "window": "by 11:30 (2 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "any",
+    "target": "none (session close)",
+    "stop": "0.25 \u00d7 value width",
+    "invalidate": "30-min close back outside"
+   },
+   "dev": {
+    "net_return": 0.16700500000000007,
+    "cagr": 0.03139541933650536,
+    "sharpe": 0.8366765920566217,
+    "max_drawdown": -0.029809750502998167,
+    "exposure": 0.03935750689451444,
+    "win_rate": 0.17180616740088106,
+    "profit_factor": 1.6935135584070429,
+    "n_completed_trades": 227.0,
+    "turnover_annual": 103.3319774302113
+   },
+   "val": {
+    "net_return": 0.01365568270915718,
+    "cagr": 0.006831892169461673,
+    "sharpe": 0.29927053088674765,
+    "max_drawdown": -0.02230713638263193,
+    "exposure": 0.05574712643678161,
+    "win_rate": 0.16521739130434782,
+    "profit_factor": 1.1420295667479918,
+    "n_completed_trades": 115.0,
+    "turnover_annual": 120.99077954702695
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.299 < 0.3"
+   ],
+   "exits": {
+    "target": 0,
+    "inval": 11,
+    "eod": 40,
+    "stop": 176
+   },
+   "stress_1_5x": 0.14119437499999998,
+   "breakeven_cost_x": 5.08570494229826,
+   "transfer_sharpe": 0.8583185156489136,
+   "neighbor_median_sharpe": 0.2862302929768551,
+   "local_frac_profitable": 0.875,
+   "local_median_sharpe": 0.651413398928458,
+   "local_detail": [
+    {
+     "move": "va=0.65",
+     "sharpe": 0.4296707280719606,
+     "net_return": 0.06706437499999995,
+     "trades": 238
+    },
+    {
+     "move": "va=0.75",
+     "sharpe": 0.7071539158655615,
+     "net_return": 0.11445624999999993,
+     "trades": 221
+    },
+    {
+     "move": "window=90",
+     "sharpe": 0.8962625154229571,
+     "net_return": 0.175769375,
+     "trades": 198
+    },
+    {
+     "move": "window=150",
+     "sharpe": 0.7060551568734469,
+     "net_return": 0.13528937499999993,
+     "trades": 251
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": -0.02800423723494051,
+     "net_return": -0.006775624999999952,
+     "trades": 249
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.4323404979805025,
+     "net_return": 0.0658725,
+     "trades": 217
+    },
+    {
+     "move": "stop_f=0.15",
+     "sharpe": 0.6417708951185013,
+     "net_return": 0.10677249999999971,
+     "trades": 227
+    },
+    {
+     "move": "stop_f=0.35",
+     "sharpe": 0.6610559027384146,
+     "net_return": 0.13420500000000013,
+     "trades": 227
+    }
+   ],
+   "dsr": 0.06476241096982849,
+   "luck": {
+    "exposure_level": 6,
+    "luck_pct_sharpe": 0.79,
+    "luck_pct_return": 0.8
+   }
+  },
+  {
+   "order": 8,
+   "group": 0,
+   "config_id": "cfg_006e",
+   "settings": {
+    "profile": "range band (control)",
+    "va": "60%",
+    "accept": "two 30-min closes inside",
+    "window": "by 14:00 (4.5 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "any",
+    "target": "none (session close)",
+    "stop": "0.25 \u00d7 value width",
+    "invalidate": "30-min close back outside"
+   },
+   "dev": {
+    "net_return": 0.1532513035501777,
+    "cagr": 0.028950844247644714,
+    "sharpe": 0.8030506737445702,
+    "max_drawdown": -0.029599442452427405,
+    "exposure": 0.039030413548206404,
+    "win_rate": 0.1894273127753304,
+    "profit_factor": 1.6132966614834972,
+    "n_completed_trades": 227.0,
+    "turnover_annual": 103.83593239262026
+   },
+   "val": {
+    "net_return": 0.010830729378235038,
+    "cagr": 0.005422355759547415,
+    "sharpe": 0.26840340753609887,
+    "max_drawdown": -0.0249397142811848,
+    "exposure": 0.04178468801313629,
+    "win_rate": 0.18,
+    "profit_factor": 1.1321095301360957,
+    "n_completed_trades": 100.0,
+    "turnover_annual": 103.88124198915868
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.268 < 0.3"
+   ],
+   "exits": {
+    "target": 0,
+    "inval": 4,
+    "eod": 44,
+    "stop": 179
+   },
+   "stress_1_5x": 0.13393314821077373,
+   "breakeven_cost_x": 5.014409121460609,
+   "transfer_sharpe": 0.7845399506367562,
+   "neighbor_median_sharpe": 0.331612340819939,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6334269004352349,
+   "local_detail": [
+    {
+     "move": "va=0.55",
+     "sharpe": 0.6522262240952019,
+     "net_return": 0.11234608979147853,
+     "trades": 217
+    },
+    {
+     "move": "va=0.65",
+     "sharpe": 0.5596283778700201,
+     "net_return": 0.09385827391684098,
+     "trades": 223
+    },
+    {
+     "move": "window=240",
+     "sharpe": 0.8159905341665867,
+     "net_return": 0.15361378885612087,
+     "trades": 219
+    },
+    {
+     "move": "window=300",
+     "sharpe": 0.7723279911850004,
+     "net_return": 0.14709310978147316,
+     "trades": 234
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": 0.7196151217468559,
+     "net_return": 0.12237123717025855,
+     "trades": 247
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.44325326414346067,
+     "net_return": 0.07310235376980634,
+     "trades": 194
+    },
+    {
+     "move": "stop_f=0.15",
+     "sharpe": 0.22822342548016802,
+     "net_return": 0.027771552025527946,
+     "trades": 227
+    },
+    {
+     "move": "stop_f=0.35",
+     "sharpe": 0.6146275767752677,
+     "net_return": 0.12018745306553291,
+     "trades": 227
+    }
+   ],
+   "dsr": 0.055874227985271946,
+   "luck": {
+    "exposure_level": 4,
+    "luck_pct_sharpe": 0.75,
+    "luck_pct_return": 0.8
+   }
+  },
+  {
+   "order": 9,
+   "group": 2,
+   "config_id": "cfg_3aa3",
+   "settings": {
+    "profile": "time at price (TPO)",
+    "va": "70%",
+    "accept": "30-min close inside",
+    "window": "by 11:30 (2 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "any",
+    "target": "none (session close)",
+    "stop": "0.25 \u00d7 value width",
+    "invalidate": "off"
+   },
+   "dev": {
+    "net_return": 0.17408187499999994,
+    "cagr": 0.03264429189718254,
+    "sharpe": 0.8635241383397085,
+    "max_drawdown": -0.030722831588718136,
+    "exposure": 0.04028972293149234,
+    "win_rate": 0.18502202643171806,
+    "profit_factor": 1.7085121374843877,
+    "n_completed_trades": 227.0,
+    "turnover_annual": 103.27947051786573
+   },
+   "val": {
+    "net_return": 0.010104704154469735,
+    "cagr": 0.005059782035453653,
+    "sharpe": 0.22493706388976326,
+    "max_drawdown": -0.02222308039011134,
+    "exposure": 0.05699404761904762,
+    "win_rate": 0.16521739130434782,
+    "profit_factor": 1.1020307242450629,
+    "n_completed_trades": 115.0,
+    "turnover_annual": 121.06768668764092
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "sharpe 0.225 < 0.3"
+   ],
+   "exits": {
+    "target": 0,
+    "inval": 0,
+    "eod": 43,
+    "stop": 184
+   },
+   "stress_1_5x": 0.14715250000000002,
+   "breakeven_cost_x": 5.220927920463962,
+   "transfer_sharpe": 0.8130713254666522,
+   "neighbor_median_sharpe": 0.28156154015737483,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.6312230104441261,
+   "local_detail": [
+    {
+     "move": "va=0.65",
+     "sharpe": 0.4020607557209225,
+     "net_return": 0.06285999999999992,
+     "trades": 238
+    },
+    {
+     "move": "va=0.75",
+     "sharpe": 0.6589350990645434,
+     "net_return": 0.10682562499999992,
+     "trades": 221
+    },
+    {
+     "move": "window=90",
+     "sharpe": 0.9112479955972903,
+     "net_return": 0.17996875,
+     "trades": 198
+    },
+    {
+     "move": "window=150",
+     "sharpe": 0.7679591381319695,
+     "net_return": 0.15004562499999996,
+     "trades": 251
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": 0.08499663850916038,
+     "net_return": 0.011422499999999891,
+     "trades": 249
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.354659665116885,
+     "net_return": 0.05382687499999994,
+     "trades": 217
+    },
+    {
+     "move": "stop_f=0.15",
+     "sharpe": 0.6544068369981544,
+     "net_return": 0.1090224999999998,
+     "trades": 227
+    },
+    {
+     "move": "stop_f=0.35",
+     "sharpe": 0.6080391838900978,
+     "net_return": 0.11917187499999993,
+     "trades": 227
+    }
+   ],
+   "dsr": 0.07454142889018442,
+   "luck": {
+    "exposure_level": 6,
+    "luck_pct_sharpe": 0.77,
+    "luck_pct_return": 0.78
+   }
+  },
+  {
+   "order": 10,
+   "group": 4,
+   "config_id": "cfg_b6c5",
+   "settings": {
+    "profile": "volume profile",
+    "va": "70%",
+    "accept": "two 30-min closes inside",
+    "window": "by 11:30 (2 h)",
+    "open_loc": "any open outside value",
+    "prior_close": "any",
+    "target": "far edge of value",
+    "stop": "0.25 \u00d7 value width",
+    "invalidate": "30-min close back outside"
+   },
+   "dev": {
+    "net_return": 0.059634374999999906,
+    "cagr": 0.01166145619996195,
+    "sharpe": 0.7580684533683251,
+    "max_drawdown": -0.030094571930816105,
+    "exposure": 0.013136886521096498,
+    "win_rate": 0.4,
+    "profit_factor": 1.5139758997204282,
+    "n_completed_trades": 140.0,
+    "turnover_annual": 64.28750495383971
+   },
+   "val": {
+    "net_return": -0.014759808070590408,
+    "cagr": -0.007436739667908476,
+    "sharpe": -0.8360894312076502,
+    "max_drawdown": -0.021711855707896466,
+    "exposure": 0.01414716748768473,
+    "win_rate": 0.3157894736842105,
+    "profit_factor": 0.6687844133841593,
+    "n_completed_trades": 57.0,
+    "turnover_annual": 56.940015954214466
+   },
+   "status": "hard_reject",
+   "reasons": [
+    "net_return -0.0148 <= 0.0",
+    "sharpe -0.836 < 0.3"
+   ],
+   "exits": {
+    "target": 56,
+    "inval": 4,
+    "eod": 2,
+    "stop": 78
+   },
+   "stress_1_5x": 0.04577000000000009,
+   "breakeven_cost_x": 3.568669157803966,
+   "transfer_sharpe": 0.14683436695764435,
+   "neighbor_median_sharpe": 0.16566917256576444,
+   "local_frac_profitable": 1.0,
+   "local_median_sharpe": 0.5309959427690418,
+   "local_detail": [
+    {
+     "move": "va=0.65",
+     "sharpe": 0.46583729578768707,
+     "net_return": 0.0347718749999999,
+     "trades": 135
+    },
+    {
+     "move": "va=0.75",
+     "sharpe": 1.0677471347187277,
+     "net_return": 0.097685625,
+     "trades": 144
+    },
+    {
+     "move": "window=90",
+     "sharpe": 0.2956928672083866,
+     "net_return": 0.017470000000000097,
+     "trades": 108
+    },
+    {
+     "move": "window=150",
+     "sharpe": 0.6556868288491288,
+     "net_return": 0.053918750000000015,
+     "trades": 160
+    },
+    {
+     "move": "accept_m=24",
+     "sharpe": 1.1558514143726073,
+     "net_return": 0.11203562500000008,
+     "trades": 160
+    },
+    {
+     "move": "accept_m=36",
+     "sharpe": 0.22158961105359834,
+     "net_return": 0.013080624999999957,
+     "trades": 103
+    },
+    {
+     "move": "stop_f=0.15",
+     "sharpe": 0.2616647054888256,
+     "net_return": 0.015496250000000433,
+     "trades": 140
+    },
+    {
+     "move": "stop_f=0.35",
+     "sharpe": 0.5961545897503967,
+     "net_return": 0.05120062499999967,
+     "trades": 140
+    }
+   ],
+   "dsr": 0.06043671483416199,
+   "luck": {
+    "exposure_level": 1,
+    "luck_pct_sharpe": 0.19,
+    "luck_pct_return": 0.17
+   }
+  }
+ ],
+ "short_labels": {
+  "timeframe": "Bar",
+  "profile": "Profile",
+  "va": "VA",
+  "accept": "Accept",
+  "window": "Window",
+  "open_loc": "Open",
+  "prior_close": "Prior close",
+  "target": "Target",
+  "stop": "Stop",
+  "invalidate": "Inval."
+ },
+ "exit_labels": [
+  [
+   "target",
+   "target",
+   "target"
+  ],
+  [
+   "inval",
+   "inval.",
+   "invalidation"
+  ],
+  [
+   "eod",
+   "close",
+   "session close"
+  ],
+  [
+   "stop",
+   "stop",
+   "stop"
+  ]
+ ],
+ "local_moves": [
+  [
+   "va_pct",
+   "VA share"
+  ],
+  [
+   "window",
+   "Window"
+  ],
+  [
+   "accept_m",
+   "Bracket"
+  ],
+  [
+   "stop_f",
+   "Stop"
+  ]
+ ],
+ "benchmark": {
+  "label": "Holding ES (rolled, unlevered)",
+  "dev": {
+   "net_return": 0.43232380603232756,
+   "sharpe": 0.438279550428425,
+   "max_drawdown": -0.3414002377907397
+  },
+  "val": {
+   "net_return": 0.4065902276125519,
+   "sharpe": 1.4020278997073305,
+   "max_drawdown": -0.1132256790285423
+  }
+ },
+ "transfer_symbol": "NQ",
+ "dsr": {
+  "effective_trials": 436.0000000000052,
+  "raw_trials": 5184.0
+ },
+ "assumptions": [
+  "Data: Databento CME continuous front month by volume (ES.v.0), 1-minute bars with volume. Rolls are back-adjusted so the roll gap is not treated as a price move; the first session after a roll is skipped.",
+  "The volume profile is a bar-level approximation: each 1-minute bar's volume is spread evenly over its high-low range (no trade-by-trade data). Profiles use the previous day session only. Trades happen only in the day session (NYSE regular session 09:30-16:00 NY) on NYSE trading days, and nothing is held overnight.",
+  "Acceptance is read at a bracket's last 1-minute close and filled at the next 1-minute open; the invalidation exit too. Targets need a one-tick trade-through; a bar touching stop and target is a stop.",
+  "Costs: 1 tick slippage per side (stops too) and $2.50 commission per contract per side, including the session-close exit.",
+  "Stops are live inside each bar and fill at the worse of the bar's open and the stop.",
+  "Each trade uses the whole account in whole contracts with no leverage, the same as the other futures runs; the stop changes where the trade exits, not how big it is.",
+  "Sharpe uses daily mark-to-market returns (\u221a252), with idle cash earning 0%. Time in market is the share of day-session bars with an open position.",
+  "The grid was specified before any value-area result was seen on any market; ES 2018\u20132022 has been read for many other families.",
+  "Holdout (2025 onward) has not been run. It is a one-time final test and needs an explicit go-ahead."
+ ],
+ "source": "value-area-backtest/runs/funnel/va_es_v1/ \u00b7 configs/funnel/va_funnel_es_v1.yaml"
+}
