@@ -1,0 +1,49 @@
+{
+  "calibration_verified": false,
+  "effective_trials": {
+    "li_ji": 219.00000000001032,
+    "n_components_95": 53,
+    "n_series": 4608,
+    "participation_ratio": 8.096924744276205,
+    "rank_bound_T": 1259
+  },
+  "n_configs_with_defined_sharpe": 4608,
+  "primary_method": "li_ji",
+  "research_history": [
+    {
+      "n_configs": 141300,
+      "name": "mean reversion (YM z-score band fade, all versions)",
+      "note": "A fade back toward a moving mean; the gap fade also fades the opening move. Results seen."
+    },
+    {
+      "n_configs": 19584,
+      "name": "Bollinger Bands (YM v1 fades and breakouts + v2 breakouts)",
+      "note": "Band fades and breakouts on the same futures data; results seen."
+    },
+    {
+      "n_configs": 15552,
+      "name": "value-area 80% rule (YM)",
+      "note": "Also trades an open away from the prior session back toward it; development and validation results seen."
+    },
+    {
+      "n_configs": 11664,
+      "name": "gap fade v1 (YM)",
+      "note": "The same engine; its YM validation passers chose the v2 grid. Development and validation seen, holdout not."
+    }
+  ],
+  "serial_dependence": "lag1_effective_n",
+  "sharpe_dispersion_source": "every development backtest in the full grid (not survivors)",
+  "trial_count_options": {
+    "li_ji": 219.00000000001032,
+    "participation_ratio": 8.096924744276205,
+    "raw": 4608.0,
+    "raw_plus_known_prior": 192708.0
+  },
+  "unresolved": [
+    "Effective-trial count is estimated from the eigen-spectrum of the full-grid development return correlation matrix; the estimate is bounded by the number of days (rank) and the choice of estimator (Li-Ji vs participation ratio) moves DSR materially.",
+    "The earlier ICT Silver Bullet search has no recorded trial count, so it is not included in any trial total.",
+    "Threshold changes across funnel_v1..v3 are additional researcher degrees of freedom not captured by a config count.",
+    "Trial-Sharpe dispersion includes configs with very few trades, whose noisy Sharpe inflates the variance (and so the benchmark)."
+  ],
+  "variance_of_trial_sharpes_per_period": 0.0004319248480061402
+}

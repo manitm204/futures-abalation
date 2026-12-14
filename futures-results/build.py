@@ -16,6 +16,7 @@
   linreg trendlines/index.html     ParkF Linreg & Trendlines breakout, long only (../linreg-trendlines-backtest/)
   fibonacci/index.html             Fibonacci retracement pullback vs placebo levels (../fibonacci-backtest/)
   value area/index.html            value-area 80% rule vs a price-only control band (../value-area-backtest/)
+  gap fade/index.html              fading the opening gap vs a range-midpoint control (../gap-fade-backtest/)
 
 Layout of this folder:
   data/<MARKET>/<strategy>.json   one finished run (written by each project's export script,
@@ -50,7 +51,8 @@ FAMILIES = [
                                                        "emrt_spread", "fx_fix", "drift_burst",
                                                        "month_end", "last_half_hour", "open_sweep", "fvg",
                                                        "donchian_breakout", "ma_crossover", "trendline_hedge",
-                                                       "linreg_trendlines", "fibonacci", "value_area"))),
+                                                       "linreg_trendlines", "fibonacci", "value_area",
+                                                       "gap_fade"))),
     ("noise-band breakout", "Noise-Band Breakout Funnels", "Noise-band breakout strategy funnels",
      lambda run: run["strategy_key"].startswith("noise_band")),
     ("bb-kc squeeze", "BB-inside-KC Squeeze Funnels", "BB-inside-KC squeeze strategy funnels",
@@ -85,6 +87,8 @@ FAMILIES = [
      lambda run: run["strategy_key"].startswith("fibonacci")),
     ("value area", "Value Area Funnels", "Market Profile value-area 80% rule funnels (futures)",
      lambda run: run["strategy_key"].startswith("value_area")),
+    ("gap fade", "Gap Fade Funnels", "Opening-gap fade funnels (futures)",
+     lambda run: run["strategy_key"].startswith("gap_fade")),
 ]
 
 
