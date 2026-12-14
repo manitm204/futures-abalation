@@ -1,0 +1,129 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge, MA, Linreg, Fibonacci, Bollinger and value-area picks, fixed before the holdout read."
+  },
+  "config_sha256": "bd6fd16e055d2532205206bb1f05dd22c5d93c8d4214b2863a313e83b08f4ecf",
+  "created_at": "2026-12-13T19:20:08+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "gf_nq_v2",
+  "picks": [
+    {
+      "config_id": "cfg_b086031e899eaf8f42cc",
+      "dev_order": 14,
+      "evidence": {
+        "breakeven_cost_multiplier": 23.42045355047719,
+        "dev_net_return": 0.35058999999999996,
+        "dev_profit_factor": 1.8063618381710291,
+        "dev_profitable_years": 5,
+        "dev_sharpe": 1.275052901510877,
+        "dev_trades": 182,
+        "local_median_sharpe": 1.241402673404545,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 1.3185018798806465,
+        "perturb_median_sharpe": 1.2982119656262041,
+        "transfer_dev_sharpe": 0.5649396865437096,
+        "val_luck_pct_sharpe": 0.96,
+        "val_max_drawdown": -0.02146394159313847,
+        "val_net_return": 0.061269519247143744,
+        "val_profit_factor": 1.510692134415404,
+        "val_sharpe": 0.9640774576438552,
+        "val_trades": 64
+      },
+      "group": 119,
+      "params": {
+        "exit": "eod",
+        "filter": "no_mon",
+        "gap_min": 0.1,
+        "plan": "full",
+        "setup": "B",
+        "side": "both",
+        "stop": "gap1",
+        "symbol": "NQ",
+        "timeframe": "1min"
+      },
+      "rank": 1
+    },
+    {
+      "config_id": "cfg_17d3471dbe9064677553",
+      "dev_order": 180,
+      "evidence": {
+        "breakeven_cost_multiplier": 16.51527764930781,
+        "dev_net_return": 0.29991499999999993,
+        "dev_profit_factor": 1.3633549590806937,
+        "dev_profitable_years": 5,
+        "dev_sharpe": 0.8488128836730793,
+        "dev_trades": 235,
+        "local_median_sharpe": 0.8419886531790097,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.7599481346031058,
+        "perturb_median_sharpe": 0.9518158278226624,
+        "transfer_dev_sharpe": 0.3611031022497377,
+        "val_luck_pct_sharpe": 0.98,
+        "val_max_drawdown": -0.020192356299135183,
+        "val_net_return": 0.10092775296846335,
+        "val_profit_factor": 1.8197154058824447,
+        "val_sharpe": 1.4667249490627337,
+        "val_trades": 71
+      },
+      "group": 41,
+      "params": {
+        "exit": "eod",
+        "filter": "with",
+        "gap_min": 0.4,
+        "plan": "full",
+        "setup": "D",
+        "side": "both",
+        "stop": "gap1",
+        "symbol": "NQ",
+        "timeframe": "1min"
+      },
+      "rank": 2
+    },
+    {
+      "config_id": "cfg_1bb6f50c831a432158b7",
+      "dev_order": 197,
+      "evidence": {
+        "breakeven_cost_multiplier": 16.2505755623884,
+        "dev_net_return": 0.2131306249999998,
+        "dev_profit_factor": 1.4613345377576985,
+        "dev_profitable_years": 4,
+        "dev_sharpe": 0.8243087080741562,
+        "dev_trades": 189,
+        "local_median_sharpe": 0.824397978866038,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.7283341398459214,
+        "perturb_median_sharpe": 0.963275378749055,
+        "transfer_dev_sharpe": 0.6792603523302863,
+        "val_luck_pct_sharpe": 0.95,
+        "val_max_drawdown": -0.022102629107818905,
+        "val_net_return": 0.07840274237338885,
+        "val_profit_factor": 1.784338167295949,
+        "val_sharpe": 1.2161215533940477,
+        "val_trades": 68
+      },
+      "group": 47,
+      "params": {
+        "exit": "eod",
+        "filter": "no_mon",
+        "gap_min": 0.1,
+        "plan": "trail",
+        "setup": "D",
+        "side": "long",
+        "stop": "gap1",
+        "symbol": "NQ",
+        "timeframe": "1min"
+      },
+      "rank": 3
+    }
+  ],
+  "request": "make the picks freeze and run them on holdout and beats random",
+  "rule": "Holistic review of the validation passers (dev and validation Sharpe / return / PF, beats-random, stage-4 local moves, neighbourhood, perturbations, cost cushion, transfer); see why for the per-market count and the family / correlation reasoning.",
+  "selection_manifest_sha256": "dd602ec20252629bde314515b8a36d6e2b4a50eb111ffae95c6dc3dda38b5173",
+  "symbol": "NQ",
+  "why": "From the 14 validation passers beating random at >=95%. #14 (setup B 15-min confirmation, skip Mondays, full fill, gap-width stop, close): the most robust (dev SR 1.28; local 1.24, neighbours 1.32, perturbations 1.30; break-even 23x costs; ES transfer 0.56), val 0.96/PF 1.51, luck 96%. #180 (setup D midpoint control, gap >=0.4, gap continues the prior day's move, full fill, gap-width stop, close): best validation (1.47/PF 1.82, luck 98%), a different family from #14 (dev corr 0.55). #197 (setup D long only, skip Mondays, trail, gap-width stop, close): long-only so it does not clash with the bot's never-opposite rule, val 1.22/PF 1.78, luck 95%, ES transfer 0.68, the lowest correlation with the others (<=0.49); weakest dev (SR 0.82, 4/5 years)."
+}

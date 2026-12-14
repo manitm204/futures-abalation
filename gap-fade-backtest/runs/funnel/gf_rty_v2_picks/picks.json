@@ -1,0 +1,97 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge, MA, Linreg, Fibonacci, Bollinger and value-area picks, fixed before the holdout read."
+  },
+  "config_sha256": "dfaff5507ac3185c6eab65a963cecbb7cbd9d255ca54164fff1c26fc9e19064b",
+  "created_at": "2026-12-13T19:20:10+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "gf_rty_v2",
+  "picks": [
+    {
+      "config_id": "cfg_43ebb39b96c1bfdbf11f",
+      "dev_order": 1,
+      "evidence": {
+        "breakeven_cost_multiplier": 14.611459265891018,
+        "dev_net_return": 0.2602750000000149,
+        "dev_profit_factor": 2.0371587965731237,
+        "dev_profitable_years": 4,
+        "dev_sharpe": 1.0617572895909564,
+        "dev_trades": 101,
+        "local_median_sharpe": 0.9687257104385028,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.9077184442023571,
+        "perturb_median_sharpe": 0.8713318784723598,
+        "transfer_dev_sharpe": 0.4060551624979829,
+        "val_luck_pct_sharpe": 0.95,
+        "val_max_drawdown": -0.026762840626359696,
+        "val_net_return": 0.061181091428461176,
+        "val_profit_factor": 1.596741738255606,
+        "val_sharpe": 0.898810087662265,
+        "val_trades": 48
+      },
+      "group": 1,
+      "params": {
+        "anchor": "pc",
+        "entry": "conf15",
+        "exit": "eod",
+        "filter": "vol_lo",
+        "gap_loc": "any",
+        "gap_min": 0.1,
+        "plan": "none",
+        "side": "long",
+        "stop": "ext",
+        "symbol": "RTY",
+        "timeframe": "1min"
+      },
+      "rank": 1
+    },
+    {
+      "config_id": "cfg_a28abc92b49d5eb36e12",
+      "dev_order": 11,
+      "evidence": {
+        "breakeven_cost_multiplier": 5.3613904425918815,
+        "dev_net_return": 0.07807357142858118,
+        "dev_profit_factor": 1.6655022219584874,
+        "dev_profitable_years": 4,
+        "dev_sharpe": 0.8357875558960904,
+        "dev_trades": 101,
+        "local_median_sharpe": 0.6411998878317429,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.38966180077016277,
+        "perturb_median_sharpe": 0.6470861622450033,
+        "transfer_dev_sharpe": -0.05870712526704782,
+        "val_luck_pct_sharpe": 0.97,
+        "val_max_drawdown": -0.02083511530248494,
+        "val_net_return": 0.04203761603866529,
+        "val_profit_factor": 1.653698642839378,
+        "val_sharpe": 0.9917306167837491,
+        "val_trades": 53
+      },
+      "group": 6,
+      "params": {
+        "anchor": "pc",
+        "entry": "brk15",
+        "exit": "60m",
+        "filter": "no_mon",
+        "gap_loc": "inside",
+        "gap_min": 0.05,
+        "plan": "trail",
+        "side": "long",
+        "stop": "gap1",
+        "symbol": "RTY",
+        "timeframe": "1min"
+      },
+      "rank": 2
+    }
+  ],
+  "request": "make the picks freeze and run them on holdout and beats random",
+  "rule": "Holistic review of the validation passers (dev and validation Sharpe / return / PF, beats-random, stage-4 local moves, neighbourhood, perturbations, cost cushion, transfer); see why for the per-market count and the family / correlation reasoning.",
+  "selection_manifest_sha256": "aa51627fd38d9601b4cd9009f9d1a8ccb6c7ce8dd38e9716f104ce8b9bffeb20",
+  "symbol": "RTY",
+  "why": "From the 10 validation passers beating random at >=90%. #1 (long, 15-min confirmation, extreme stop, low-vol regime, no target, close): strongest overall (dev SR 1.06/PF 2.04; local 0.97, neighbours 0.91, perturbations 0.87; break-even 14.6x; ES transfer 0.41), val 0.90/PF 1.60, luck 95%; #2 (10-min version) correlates 0.93 so it is left out. #11 (long, 15-min range break, open inside the prior range, gap-width stop, skip Mondays, trail, out at 10:30): a different trade (dev corr 0.18), val 0.99/PF 1.65, luck 97%, but weaker robustness (local 0.64, neighbours 0.39, break-even 5.4x)."
+}

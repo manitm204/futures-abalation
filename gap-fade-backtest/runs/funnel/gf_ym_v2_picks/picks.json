@@ -1,0 +1,59 @@
+{
+  "acceptance": {
+    "applies_to": "each pick alone, holdout 2025-01-01..last session",
+    "max_drawdown": -0.3,
+    "min_profit_factor": 1.1,
+    "min_sharpe": 0.3,
+    "net_return_positive_at_cost_multiplier": 1.5,
+    "note": "Same rule as the Trendline Hedge, MA, Linreg, Fibonacci, Bollinger and value-area picks, fixed before the holdout read."
+  },
+  "config_sha256": "0920753d74ec85c10a624de12b2bb1b11e8debee13532d242dc9427ff4a8d43b",
+  "created_at": "2026-12-13T19:20:13+00:00",
+  "data_used_for_pick": "2018-01-01..2024-12-31 only (development + validation); nothing from 2025+.",
+  "experiment_id": "gf_ym_v2",
+  "picks": [
+    {
+      "config_id": "cfg_fc7694f5f6aa944975b4",
+      "dev_order": 42,
+      "evidence": {
+        "breakeven_cost_multiplier": 6.186824097018192,
+        "dev_net_return": 0.12809651785714182,
+        "dev_profit_factor": 1.3827735992373735,
+        "dev_profitable_years": 5,
+        "dev_sharpe": 0.8398788172578562,
+        "dev_trades": 236,
+        "local_median_sharpe": 0.9099224788296764,
+        "neighbor_frac_profitable": 1.0,
+        "neighbor_median_sharpe": 0.8140151239903315,
+        "perturb_median_sharpe": 1.000312716564008,
+        "transfer_dev_sharpe": 0.3536040195762884,
+        "val_luck_pct_sharpe": 0.94,
+        "val_max_drawdown": -0.013378414540105577,
+        "val_net_return": 0.0295165346873425,
+        "val_profit_factor": 1.3758925295628446,
+        "val_sharpe": 0.739097594388318,
+        "val_trades": 75
+      },
+      "group": 6,
+      "params": {
+        "anchor": "pc",
+        "entry": "conf15",
+        "exit": "120m",
+        "filter": "none",
+        "gap_loc": "outside",
+        "gap_min": 0.1,
+        "plan": "none",
+        "side": "both",
+        "stop": "atr0.25",
+        "symbol": "YM",
+        "timeframe": "1min"
+      },
+      "rank": 1
+    }
+  ],
+  "request": "make the picks freeze and run them on holdout and beats random",
+  "rule": "Holistic review of the validation passers (dev and validation Sharpe / return / PF, beats-random, stage-4 local moves, neighbourhood, perturbations, cost cushion, transfer); see why for the per-market count and the family / correlation reasoning.",
+  "selection_manifest_sha256": "0a79fbba35643b5e722bef8e9ab4fe5ffca4f0f4b289e8ff5275fb221e73e3d5",
+  "symbol": "YM",
+  "why": "From the 4 validation passers beating random at >=90%: #42 (15-min confirmation, outside the prior range, 0.25 ATR stop, both sides, no filter, no target, out at 11:30) is YM's best validation (0.74/PF 1.38, luck 94%) and robust (local 0.91, neighbours 0.81, perturbations 1.00); the other three are one on_ext cluster with weaker validation. One pick only: YM v2 found nothing better than the v1 core."
+}

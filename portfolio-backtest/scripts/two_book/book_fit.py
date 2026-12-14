@@ -33,12 +33,18 @@ B1, B2 = _BOOK["B1"], _BOOK["B2"]
 RISK_W = {"ES": 1.0, "NQ": 2.0, "YM": 0.75, "RTY": 0.6, "GC": 1.0}   # ~ daily $ range per micro, ES = 1
 GROUP = {"ES": "EQ", "NQ": "EQ", "YM": "EQ", "RTY": "EQ", "GC": "GC"}
 PER = {"2018-24": ("2018-01-01", "2024-12-31"), "2025-26": ("2025-01-01", "2026-12-31"), "all": ("2018-01-01", "2026-12-31")}
-VA = {"VA_ES2": ("ES #2", "es", "ES"), "VA_YM178": ("YM #178", "ym", "YM")}
+# candidate id -> (trades parquet written by a family's extract_*_pick_trades.py, pick name, market)
+CANDS = {
+    "VA_ES2": ("value-area-backtest/runs/funnel/va_es_v2_picks/trades_es.parquet", "ES #2", "ES"),
+    "VA_YM178": ("value-area-backtest/runs/funnel/va_ym_v2_picks/trades_ym.parquet", "YM #178", "YM"),
+    "GF_NQ180": ("gap-fade-backtest/runs/funnel/gf_nq_v2_picks/trades_nq.parquet", "NQ #180", "NQ"),
+}
+VA = {}   # the candidates of this run (set in main from --cands)
 
 
 def load_va(cid):
-    pick, m, mkt = VA[cid]
-    d = pd.read_parquet(R / f"value-area-backtest/runs/funnel/va_{m}_v2_picks/trades_{m}.parquet"); d = d[d.pick == pick]
+    path, pick, mkt = CANDS[cid]
+    d = pd.read_parquet(R / path); d = d[d.pick == pick]
     out = pd.DataFrame({"entry_ts": pd.to_datetime(d.entry_time).astype("datetime64[ns]"),
                         "exit_end": pd.to_datetime(d.exit_time).astype("datetime64[ns]") + pd.Timedelta(minutes=1),
                         "side": d.side.values, "pnl_micro": (d.pnl_per_contract.values + 5.0) / 10.0 - 1.0,
@@ -189,6 +195,16 @@ def evaluate_add(T, D, base_books, c, a, size, label, t0, n, regress_on=None):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cands", default="VA_ES2,VA_YM178")
+    ap.add_argument("--no-loo", action="store_true", help="skip the leave-one-out of the members (book unchanged)")
+    ap.add_argument("--tag", default="")
+    a_ = ap.parse_args()
+    global OUT
+    VA.update({c: CANDS[c] for c in a_.cands.split(",")})
+    if a_.tag:
+        OUT = OUT.parent / f"{OUT.name}_{a_.tag}"; OUT.mkdir(parents=True, exist_ok=True)
     ids = list(B1) + list(B2)
     T = {c: _one(c) for c in ids}
     for c in VA: T[c] = load_va(c)
@@ -225,7 +241,7 @@ def main():
 
     # lens 1: exposure maps against (a) the rest of the same account, (b) both accounts, realized live book
     exp_rows = []
-    for c in list(VA) + ids:
+    for c in list(VA) + ([] if a_.no_loo else ids):
         sz = sizes.get(c) or B1.get(c) or B2.get(c)
         for a in (0, 1):
             if c in ids and c not in books[a]: continue
@@ -244,7 +260,7 @@ def main():
             res += evaluate_add(T, D, books, c, a, sizes[c], f"add {c}", t0, n, members)
             res += evaluate_add(T, D, books, c + "_PLACEBO", a, sizes[c], f"add {c} placebo", t0, n, members)
         print("done", c, flush=True)
-    for c in ids:
+    for c in ([] if a_.no_loo else ids):
         a = 0 if c in B1 else 1
         base = [dict(b) for b in books]; sz = base[a].pop(c)
         res += evaluate_add(T, D, base, c, a, sz, f"LOO {c}", t0, n, members)
